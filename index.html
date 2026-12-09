@@ -79,6 +79,7 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .stage::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d7ff3a66,transparent)}
 .stage.fin{color:var(--coral);margin-top:30px}.stage.fin::after{background:linear-gradient(90deg,#ff6b7d88,transparent)}
 .round{margin:0 0 22px}
+.round.even .court{background:linear-gradient(160deg,#3a6fd0,#2a58a8)}
 .rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 10px}
 .rhead h2{margin:0;font-size:30px;font-style:italic;line-height:1}
 .ref{font-size:12px;color:var(--mute);text-align:right}
@@ -441,9 +442,9 @@ function render(skipNames){
   const n=done(),tot=total(),L=S.slots.length,KO=knockout();
   $('prog').textContent=n+'/'+tot+' trận';$('pbar').style.width=(tot?n/tot*100:0)+'%';
   const gdesc=NG>1?S.G.map(g=>'Bảng '+g.name+': '+g.T.length+' đội').join(', ')+', đánh vòng tròn trong bảng':`${N} đội, mỗi đội gặp đủ ${N-1} đội`;
-  let h=`<div class="stage">VÒNG BẢNG · Lượt 1 – ${L} · ${gdesc}</div>`,no=0;
+  let h=`<div class="stage">VÒNG BẢNG · Lượt 1 – ${L} · ${gdesc}</div>${tip(true)}`,no=0;
   S.slots.forEach((sl,r)=>{
-    h+=`<section class="round"><div class="rhead"><h2>Lượt ${r+1}</h2><span class="ref">${sl.ms.length} trận</span></div>${tip(sl.ms.some(m=>!winOf(m)))}`;
+    h+=`<section class="round${r%2?' even':''}"><div class="rhead"><h2>Lượt ${r+1}</h2><span class="ref">${sl.ms.length} trận</span></div>`;
     sl.ms.forEach((m,j)=>{no++;const k=pk(m.a,m.b),g=grpOf(m.a),rf=sl.refs[j];
       const refH=rf?`<div class="refbar">${WH}<span>Trọng tài</span><b>Đội ${rf}</b>${nm(rf)?`<small>${esc(nm(rf))}</small>`:''}</div>`:`<div class="refbar self">${WH}<span>Trọng tài</span><b>Hai đội tự bắt</b></div>`;
       h+=`<div class="court"><div class="ctag"><span>Sân ${m.c}${g?' · Bảng '+g:''}</span><span>Trận ${no}</span></div><div class="vs">${teamBtn(k,m.a,winOf(m))}<span>VS</span>${teamBtn(k,m.b,winOf(m))}</div>${refH}</div>`});
@@ -451,7 +452,7 @@ function render(skipNames){
     h+='</section>';
   });
   KO.forEach((st,i)=>{const lr=L+1+i;
-    h+=`<div class="stage fin">${st.t.toUpperCase()} · Lượt ${lr}</div><section class="round"><div class="rhead"><h2>Lượt ${lr}</h2><span class="ref">${i===0&&n<tot?'Còn '+(tot-n)+' trận vòng bảng':''}</span></div>${(()=>{const rd=st.ms.filter(m=>m.a&&m.b);return tip(rd.some(m=>{const w=res[m.k];return w!==m.a&&w!==m.b}),rd.length>0)})()}${st.ms.map(koCard).join('')}</section>`});
+    h+=`<div class="stage fin">${st.t.toUpperCase()} · Lượt ${lr}</div><section class="round${(lr-1)%2?' even':''}"><div class="rhead"><h2>Lượt ${lr}</h2><span class="ref">${i===0&&n<tot?'Còn '+(tot-n)+' trận vòng bảng':''}</span></div>${st.ms.map(koCard).join('')}</section>`});
   $('rounds').innerHTML=h;
 
   let tie=[];const QNOTE={2:' Nhất và nhì bảng vào bán kết.',3:' Nhất bảng vào bán kết, thêm 1 đội nhì tốt nhất.',4:' Nhất bảng vào bán kết.',5:' Nhất bảng vào tứ kết, thêm 3 đội nhì tốt nhất.'};
