@@ -163,8 +163,17 @@ tr:last-child td{border-bottom:0}
 .mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:20px;line-height:1.1}.mrow .mt small{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .mseg{display:flex;gap:4px;background:#00000040;padding:4px;border-radius:10px;flex:none}
 .mseg button{min-width:48px;min-height:40px;border:0;border-radius:8px;background:none;font-family:"Barlow Condensed";font-weight:800;font-size:20px;color:var(--mute)}
-.mseg button[aria-pressed=true][data-g=A]{background:var(--ball);color:#0b1a33}
+.mseg button[aria-pressed=true]{background:var(--ball);color:#0b1a33}
 .mseg button[aria-pressed=true][data-g=B]{background:var(--coral);color:#fff}
+.mseg button[aria-pressed=true][data-g=C]{background:#5fd4e6;color:#0b1a33}
+.mseg button[aria-pressed=true][data-g=D]{background:#b79bff;color:#0b1a33}
+.mseg button[aria-pressed=true][data-g=E]{background:#ffb454;color:#0b1a33}
+.mseg.many button{min-width:38px}
+.gstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;padding:8px 10px;background:#00000040;border-radius:14px}
+.gstep span{font-weight:700;color:var(--mute);font-size:14px;margin-right:auto}
+.gstep button{min-width:46px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;font-size:22px;font-weight:700}
+.gstep output{font-size:34px;min-width:34px;text-align:center;font-style:italic;color:var(--ball)}
+.gstep small{width:100%;text-align:right;color:var(--ball);font-weight:700;font-size:13px}
 .mcount{font-size:14px;margin:10px 0;color:var(--mute)}.mcount.bad{color:var(--coral)}
 .go2{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--court);color:#fff;font-weight:700;font-size:16px}.go2:disabled{opacity:.45}
 .nm{border:0;padding:0;margin:0 0 14px}
@@ -189,12 +198,12 @@ tr:last-child td{border-bottom:0}
 </style>
 <main id="doi" role="tabpanel" hidden>
   <div class="card"><h2>Thể thức &amp; số đội</h2>
-    <div class="seg" role="radiogroup"><button data-mode="rr" role="radio">Vòng tròn</button><button data-mode="grp" role="radio">Chia 2 bảng</button></div>
+    <div class="gstep"><span>Số bảng</span><button id="gminus" aria-label="Bớt 1 bảng">−</button><output id="pg" class="num">1</output><button id="gplus" aria-label="Thêm 1 bảng">+</button><small id="gname">Vòng tròn</small></div>
     <p class="note" id="mnote"></p>
     <div class="step"><button id="minus" aria-label="Bớt 1 đội">−</button><output id="pn" class="num">6</output><button id="plus" aria-label="Thêm 1 đội">+</button><button class="go" id="apply">Tạo lịch đấu</button></div>
     <label class="crt">Số sân đang thuê <small>(cách nhau bằng dấu phẩy, 1–4 sân)</small><input id="courtsIn" inputmode="numeric" autocomplete="off" placeholder="6, 7" maxlength="20"></label>
     <button class="draw" id="draw">Bốc thăm chia bảng ngẫu nhiên</button>
-    <div class="manual" id="manual" hidden><h3>Hoặc trọng tài tự xếp bảng</h3><p class="note">Chạm A hoặc B cho từng đội, mỗi bảng ít nhất 2 đội, rồi bấm Lưu.</p><div id="mgrid"></div><p class="mcount" id="mcount"></p><button class="go2" id="saveGrp">Lưu chia bảng</button></div></div>
+    <div class="manual" id="manual" hidden><h3>Hoặc trọng tài tự xếp bảng</h3><p class="note" id="mhelp">Chạm chọn bảng cho từng đội, mỗi bảng ít nhất 2 đội, rồi bấm Lưu.</p><div id="mgrid"></div><p class="mcount" id="mcount"></p><button class="go2" id="saveGrp">Lưu chia bảng</button></div></div>
   <div class="card"><h2>Tên đội</h2><p class="note">Nhập tên nam và nữ của từng đội, sẽ hiện thành "Đạt – Thảo". Tên được lưu khi bạn gõ xong một ô.</p><div id="names"></div></div>
   <button class="reset" id="reset">Xoá toàn bộ kết quả</button>
   <p class="sync" id="sync">Đang kết nối…</p>
@@ -209,7 +218,7 @@ const parseCourts=s=>{const a=String(s||'').split(/[^0-9]+/).filter(Boolean).map
 const cA=()=>COURTS[0],cB=()=>COURTS[1]??COURTS[0];
 const M6=[[1,3,1,4],[1,4,2,3],[2,3,2,6],[2,4,1,5],[3,3,3,5],[3,4,4,6],[4,3,2,4],[4,4,1,3],[5,3,1,6],[5,4,2,5],[6,3,4,5],[6,4,3,6],[7,3,3,4],[7,4,1,2],[8,3,5,6]];
 const REF6={1:[5,6],2:[3,4],3:[1,2],4:[6,5],5:[4,3],6:[2,1],7:[5,6],8:[3]};
-let N=6,MODE='rr',GA=null,pn=6,pm='rr',names={},res={},db=null,local=true,S=null,onYes=null;
+let N=6,MODE='rr',NG=1,png=1,GA=null,pn=6,pm='rr',names={},res={},db=null,local=true,S=null,onYes=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>{if(!v)return{nam:'',nu:''};if(typeof v==='string'){const p=v.split(/\s*[–-]\s*/);return{nam:p[0]||'',nu:p.slice(1).join(' ')}}
@@ -218,28 +227,30 @@ const pair=t=>names['t'+t]||{nam:'',nu:''};
 const nm=t=>{const p=pair(t);return[p.nam,p.nu].filter(Boolean).join(' – ')};
 const pk=(a,b)=>'p'+Math.min(a,b)+'_'+Math.max(a,b);
 const legacy=k=>{const m=/^m(\d+)$/.exec(k);if(m&&M6[m[1]-1]){const x=M6[m[1]-1];return pk(x[2],x[3])}return k};
-const minN=m=>m==='grp'?4:3;
-const clampN=(n,m)=>Math.max(minN(m),Math.min(12,+n||6));
+const LET=['A','B','C','D','E'];
+const minN=g=>g<=1?3:2*g;
+const clampN=(n,g)=>Math.max(minN(g),Math.min(20,+n||6));
+const clampG=g=>Math.max(1,Math.min(5,+g||1));
 const cleanMode=m=>m==='grp'?'grp':'rr';
 
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-function validGA(ga,n){if(!Array.isArray(ga)||ga.length!==2)return false;const f=ga.flat().map(Number).sort((a,b)=>a-b);
-  return f.length===n&&f.every((t,i)=>t===i+1)&&ga[0].length>=2&&ga[1].length>=2}
+function validGA(ga,n,g){if(!Array.isArray(ga)||ga.length!==g||g<2)return false;const f=ga.flat().map(Number).sort((a,b)=>a-b);
+  return f.length===n&&f.every((t,i)=>t===i+1)&&ga.every(x=>x.length>=2)}
 let pga=null;
-function pendingG(){const base=(pn===N&&MODE==='grp')?S.G:groupsOf(pn,'grp');if(!pga||Object.keys(pga).length!==pn){pga={};base[0].T.forEach(t=>pga[t]='A');base[1].T.forEach(t=>pga[t]='B')}
-  const A=[],B=[];for(let t=1;t<=pn;t++)(pga[t]==='B'?B:A).push(t);return{A,B}}
-function groupsOf(n,mode,ga){
+function pendingG(){const base=(pn===N&&png===NG&&NG>1)?S.G:groupsOf(pn,png);if(!pga||Object.keys(pga).length!==pn){pga={};base.forEach(g=>g.T.forEach(t=>pga[t]=g.name))}
+  const gs=LET.slice(0,png).map(()=>[]);for(let t=1;t<=pn;t++){let i=LET.indexOf(pga[t]);if(i<0||i>=png)i=0;gs[i].push(t)}return gs}
+function groupsOf(n,g,ga){
   const T=[...Array(n)].map((_,i)=>i+1);
-  if(mode!=='grp')return[{name:null,T}];
-  if(validGA(ga,n))return[{name:'A',T:ga[0].map(Number).sort((a,b)=>a-b)},{name:'B',T:ga[1].map(Number).sort((a,b)=>a-b)}];
-  const k=Math.ceil(n/2);return[{name:'A',T:T.slice(0,k)},{name:'B',T:T.slice(k)}];
+  if(g<=1)return[{name:null,T}];
+  if(validGA(ga,n,g))return ga.map((x,i)=>({name:LET[i],T:x.map(Number).sort((a,b)=>a-b)}));
+  const out=[];let s=0;for(let i=0;i<g;i++){const k=Math.floor(n/g)+(i<n%g?1:0);out.push({name:LET[i],T:T.slice(s,s+k)});s+=k}return out;
 }
-function build(n,mode,ga){
-  const T=[...Array(n)].map((_,i)=>i+1),G=groupsOf(n,mode,ga);
-  if(n===6&&mode==='rr'&&COURTS.length===2){const slots=[];for(let r=1;r<=8;r++)slots.push({ms:M6.filter(m=>m[0]===r).map(m=>({c:COURTS[m[1]-3],a:m[2],b:m[3]})),refs:REF6[r]});return{T,G,slots}}
+function build(n,g,ga){
+  const T=[...Array(n)].map((_,i)=>i+1),G=groupsOf(n,g,ga),mode=g>1?'grp':'rr';
+  if(n===6&&g<=1&&COURTS.length===2){const slots=[];for(let r=1;r<=8;r++)slots.push({ms:M6.filter(m=>m[0]===r).map(m=>({c:COURTS[m[1]-3],a:m[2],b:m[3]})),refs:REF6[r]});return{T,G,slots}}
   const pairs=[];G.forEach(g=>{for(let i=0;i<g.T.length;i++)for(let j=i+1;j<g.T.length;j++)pairs.push([g.T[i],g.T[j]])});
-  const R=rng(n*7919+COURTS.length*31337+(mode==='grp'?101+G[0].T.reduce((s,t)=>s*13+t,0):13));let best=null,bs=Infinity;
+  const R=rng(n*7919+COURTS.length*31337+(g>1?101*g+G.map(x=>x.T.join('.')).join('|').split('').reduce((s,c)=>(s*31+c.charCodeAt(0))|0,0):13));let best=null,bs=Infinity;
   for(let trial=0;trial<400;trial++){
     const rem=pairs.slice(),last={},st={};T.forEach(t=>{last[t]=-9;st[t]=0});
     const slots=[];let s=0,worst=0,pen=0;
@@ -281,12 +292,13 @@ function saveLocal(){try{localStorage.setItem('pb_cache',JSON.stringify(tree))}c
 let tree={};
 function applyTree(t,quiet){
   tree=t||{};
-  const c=tree.config||{};let m=cleanMode(c.mode),n=clampN(c.n||6,m);
-  let ga=c.a&&c.b?[Object.values(c.a).map(Number),Object.values(c.b).map(Number)]:null;if(!validGA(ga,n))ga=null;
+  const c=tree.config||{};let g=clampG(c.g||(cleanMode(c.mode)==='grp'?2:1)),n=clampN(c.n||6,g),m=g>1?'grp':'rr';
+  const vals=x=>x?Object.values(x).map(Number):null;
+  let ga=c.gs?LET.slice(0,g).map(L=>vals(c.gs[L])||[]):(c.a&&c.b&&g===2?[vals(c.a),vals(c.b)]:null);if(!validGA(ga,n,g))ga=null;
   res={};Object.entries(tree.results||{}).forEach(([k,v])=>{if(typeof v==='number')res[k]=v});
   names={};Object.entries(tree.names||{}).forEach(([k,v])=>names[k]=norm(v));
   const cs=parseCourts(Array.isArray(c.courts)?c.courts.join(','):c.courts?Object.values(c.courts).join(','):'')||[6,7];
-  if(!S||n!==N||m!==MODE||JSON.stringify(ga)!==JSON.stringify(GA)||JSON.stringify(cs)!==JSON.stringify(COURTS)){N=n;MODE=m;GA=ga;pn=n;pm=m;COURTS=cs;S=build(N,MODE,GA);pga=null}
+  if(!S||n!==N||g!==NG||JSON.stringify(ga)!==JSON.stringify(GA)||JSON.stringify(cs)!==JSON.stringify(COURTS)){N=n;NG=g;png=g;MODE=m;GA=ga;pn=n;pm=m;COURTS=cs;S=build(N,NG,GA);pga=null}
   if(!quiet)render();
 }
 function setPath(path,val){const ks=path.split('/').filter(Boolean);if(!ks.length){tree=val||{};return}let o=tree;for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||o[ks[i]]===null)o[ks[i]]={};o=o[ks[i]]}if(val===null)delete o[ks.at(-1)];else o[ks.at(-1)]=val}
@@ -306,11 +318,11 @@ function setName(t,f,v){
   setPath('names/t'+t,has?{nam:p.nam,nu:p.nu}:null);render(true);saveLocal();put('names/t'+t,has?{nam:p.nam,nu:p.nu}:null);
 }
 function clearAll(){res={};setPath('results',null);render(true);saveLocal();put('results',null)}
-function setCfg(n,m,ga,cs,keep){
+function setCfg(n,g,ga,cs,keep){
   if(!keep){res={};setPath('results',null);put('results',null)}
   if(cs)COURTS=cs;
-  N=n;MODE=m;GA=m==='grp'&&validGA(ga,n)?ga:null;pn=n;pm=m;S=build(N,MODE,GA);
-  const c={n:N,mode:MODE,courts:COURTS};if(GA){c.a=GA[0];c.b=GA[1]}
+  NG=clampG(g);png=NG;MODE=NG>1?'grp':'rr';N=n;GA=validGA(ga,n,NG)?ga:null;pn=n;pm=MODE;S=build(N,NG,GA);
+  const c={n:N,mode:MODE,g:NG,courts:COURTS};if(GA){c.gs={};GA.forEach((x,i)=>c.gs[LET[i]]=x)}
   setPath('config',c);render();saveLocal();put('config',c);
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -328,18 +340,42 @@ function knockout(){
   const n=done(),tot=total(),ready=n===tot,W=k=>res[k];
   const pick=(m)=>{const w=W(m.k);return m.a&&m.b&&(w===m.a||w===m.b)?w:null};
   const lose=(m)=>{const w=pick(m);return w?(w===m.a?m.b:m.a):null};
-  if(MODE==='grp'){
-    const A=stand(S.G[0].T).order,B=stand(S.G[1].T).order;
-    const sf1={k:'sf1',c:cA(),lab:'Bán kết 1 · Sân '+cA(),pa:'Nhất A',pb:'Nhì B',a:ready?A[0]:null,b:ready?B[1]:null};
-    const sf2={k:'sf2',c:cB(),lab:'Bán kết 2 · Sân '+cB(),pa:'Nhất B',pb:'Nhì A',a:ready?B[0]:null,b:ready?A[1]:null};
-    const f1={k:'f1',c:cA(),lab:'Chung kết · tranh vô địch · Sân '+cA(),pa:'Thắng BK1',pb:'Thắng BK2',a:pick(sf1),b:pick(sf2)};
-    const f2={k:'f2',c:cB(),lab:'Tranh hạng 3 · Sân '+cB(),pa:'Thua BK1',pb:'Thua BK2',a:lose(sf1),b:lose(sf2)};
-    return[{t:'Bán kết',ms:[sf1,sf2]},{t:'Chung kết',ms:[f1,f2]}];
+  const M=(k,lab,pa,pb,a,b)=>({k,lab,pa,pb,a:a||null,b:b||null});
+  let stages;
+  if(NG<=1){
+    const o=stand(S.T).order;
+    const ms=[M('f1','Chung kết · tranh vô địch','Hạng 1','Hạng 2',ready&&o[0],ready&&o[1])];
+    if(N>=4)ms.push(M('f2','Tranh hạng 3','Hạng 3','Hạng 4',ready&&o[2],ready&&o[3]));
+    stages=[{t:'Chung kết',ms}];
+  }else{
+    const st=S.G.map(G=>({n:G.name,T:G.T,s:stand(G.T)}));
+    const rate=(x,t)=>{const p=x.T.length-1;return p?x.s.w[t]/p:0};
+    const pos=(x,i)=>({t:x.s.order[i],g:x.n,r:rate(x,x.s.order[i]),w:x.s.w[x.s.order[i]]});
+    const srt=a=>a.slice().sort((p,q)=>q.r-p.r||q.w-p.w||p.g.localeCompare(q.g));
+    const by=L=>st.find(x=>x.n===L);
+    let semis,qf=null;
+    if(NG===2){semis=[M('sf1','Bán kết 1','Nhất A','Nhì B',ready&&by('A').s.order[0],ready&&by('B').s.order[1]),M('sf2','Bán kết 2','Nhất B','Nhì A',ready&&by('B').s.order[0],ready&&by('A').s.order[1])]}
+    else if(NG===4){semis=[M('sf1','Bán kết 1','Nhất A','Nhất D',ready&&by('A').s.order[0],ready&&by('D').s.order[0]),M('sf2','Bán kết 2','Nhất B','Nhất C',ready&&by('B').s.order[0],ready&&by('C').s.order[0])]}
+    else if(NG===3){
+      const Wn=srt(st.map(x=>pos(x,0))),Rn=srt(st.map(x=>pos(x,1)));const S4=Rn[0];
+      let p1=[Wn[0],S4],p2=[Wn[1],Wn[2]];if(S4.g===Wn[0].g){p1=[Wn[0],Wn[2]];p2=[Wn[1],S4]}
+      const sw=S4.g===Wn[0].g;
+      semis=[M('sf1','Bán kết 1','Hạt giống 1',sw?'Hạt giống 3':'Hạt giống 4',ready&&p1[0].t,ready&&p1[1].t),M('sf2','Bán kết 2','Hạt giống 2',sw?'Hạt giống 4':'Hạt giống 3',ready&&p2[0].t,ready&&p2[1].t)];
+    }else{
+      const Wn=srt(st.map(x=>pos(x,0))),Rn=srt(st.map(x=>pos(x,1))).slice(0,3);
+      const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];let best=perms[0],bc=9;
+      perms.forEach(p=>{const c=[0,1,2].filter(i=>Rn[2-p[i]]&&Rn[2-p[i]].g===Wn[i].g).length;if(c<bc){bc=c;best=p}});
+      const opp=i=>Rn[2-best[i]];
+      qf=[0,1,2].map(i=>M('qf'+(i+1),'Tứ kết '+(i+1),'Hạt giống '+(i+1),'Hạt giống '+(8-i),ready&&Wn[i].t,ready&&opp(i).t));
+      qf.push(M('qf4','Tứ kết 4','Hạt giống 4','Hạt giống 5',ready&&Wn[3].t,ready&&Wn[4].t));
+      semis=[M('sf1','Bán kết 1','Thắng TK1','Thắng TK4',pick(qf[0]),pick(qf[3])),M('sf2','Bán kết 2','Thắng TK2','Thắng TK3',pick(qf[1]),pick(qf[2]))];
+    }
+    const fin=[M('f1','Chung kết · tranh vô địch','Thắng BK1','Thắng BK2',pick(semis[0]),pick(semis[1])),M('f2','Tranh hạng 3','Thua BK1','Thua BK2',lose(semis[0]),lose(semis[1]))];
+    stages=(qf?[{t:'Tứ kết',ms:qf}]:[]).concat([{t:'Bán kết',ms:semis},{t:'Chung kết',ms:fin}]);
   }
-  const o=stand(S.T).order;
-  const ms=[{k:'f1',c:cA(),lab:'Chung kết · tranh vô địch · Sân '+cA(),pa:'Hạng 1',pb:'Hạng 2',a:ready?o[0]:null,b:ready?o[1]:null}];
-  if(N>=4)ms.push({k:'f2',c:cB(),lab:'Tranh hạng 3 · Sân '+cB(),pa:'Hạng 3',pb:'Hạng 4',a:ready?o[2]:null,b:ready?o[3]:null});
-  return[{t:'Chung kết',ms}];
+  const C=COURTS.length,out=[];
+  stages.forEach(s=>{const parts=Math.ceil(s.ms.length/C);for(let i=0;i<parts;i++){const ms=s.ms.slice(i*C,i*C+C).map((m,j)=>({...m,c:COURTS[j],lab:m.lab+' · Sân '+COURTS[j]}));out.push({t:parts>1?s.t+' (đợt '+(i+1)+')':s.t,ms})}});
+  return out;
 }
 
 function teamBtn(k,t,w){
@@ -356,7 +392,7 @@ function koCard(m){
 function render(skipNames){
   const n=done(),tot=total(),L=S.slots.length,KO=knockout();
   $('prog').textContent=n+'/'+tot+' trận';$('pbar').style.width=(tot?n/tot*100:0)+'%';
-  const gdesc=MODE==='grp'?`Bảng A: ${S.G[0].T.length} đội, Bảng B: ${S.G[1].T.length} đội, đánh vòng tròn trong bảng`:`${N} đội, mỗi đội gặp đủ ${N-1} đội`;
+  const gdesc=NG>1?S.G.map(g=>'Bảng '+g.name+': '+g.T.length+' đội').join(', ')+', đánh vòng tròn trong bảng':`${N} đội, mỗi đội gặp đủ ${N-1} đội`;
   let h=`<div class="stage">VÒNG BẢNG · Lượt 1 – ${L} · ${gdesc}</div>`,no=0;
   S.slots.forEach((sl,r)=>{
     h+=`<section class="round"><div class="rhead"><h2>Lượt ${r+1}</h2><span class="ref">${sl.ms.length} trận</span></div>${tip(sl.ms.some(m=>!winOf(m)))}`;
@@ -370,31 +406,34 @@ function render(skipNames){
     h+=`<div class="stage fin">${st.t.toUpperCase()} · Lượt ${lr}</div><section class="round"><div class="rhead"><h2>Lượt ${lr}</h2><span class="ref">${i===0&&n<tot?'Còn '+(tot-n)+' trận vòng bảng':''}</span></div>${(()=>{const rd=st.ms.filter(m=>m.a&&m.b);return tip(rd.some(m=>{const w=res[m.k];return w!==m.a&&w!==m.b}),rd.length>0)})()}${st.ms.map(koCard).join('')}</section>`});
   $('rounds').innerHTML=h;
 
-  let tie=[];
-  $('tables').innerHTML=S.G.map(g=>{const s=stand(g.T),cut=MODE==='grp'?2:(N>=4?4:2),ranks=s.order.map(t=>s.rk[t]);
+  let tie=[];const QNOTE={2:' Nhất và nhì bảng vào bán kết.',3:' Nhất bảng vào bán kết, thêm 1 đội nhì tốt nhất.',4:' Nhất bảng vào bán kết.',5:' Nhất bảng vào tứ kết, thêm 3 đội nhì tốt nhất.'};
+  $('tables').innerHTML=S.G.map(g=>{const s=stand(g.T),cut=NG===2?2:NG>2?1:(N>=4?4:2),ranks=s.order.map(t=>s.rk[t]);
     const gdone=allM().filter(m=>g.T.includes(m.a)).every(winOf);
     if(gdone&&(ranks.slice(0,cut).some((r,i)=>ranks.indexOf(r)!==i)||ranks[cut]===ranks[cut-1]))tie.push(g.name?'Bảng '+g.name:'bảng');
-    return `<div class="card"><h2>${g.name?'Bảng '+g.name:'Bảng điểm'}</h2><p class="note">Thắng +1 điểm. Bằng điểm thì đội thắng trận gặp nhau xếp trên.${MODE==='grp'?' Nhất và nhì bảng vào bán kết.':''}</p><table><thead><tr><th>Hạng</th><th>Đội</th><th class="r">Thắng–Thua</th><th class="r">Điểm</th></tr></thead><tbody>${
+    return `<div class="card"><h2>${g.name?'Bảng '+g.name:'Bảng điểm'}</h2><p class="note">Thắng +1 điểm. Bằng điểm thì đội thắng trận gặp nhau xếp trên.${QNOTE[NG]||''}</p><table><thead><tr><th>Hạng</th><th>Đội</th><th class="r">Thắng–Thua</th><th class="r">Điểm</th></tr></thead><tbody>${
       s.order.map(t=>`<tr class="${s.rk[t]<=cut?'top4':''}"><td class="rk num">${s.rk[t]}</td><td class="tn"><b>Đội ${t}</b><small>${esc(nm(t))}</small></td><td class="r">${s.w[t]}–${s.l[t]}</td><td class="r pts">${s.w[t]}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+  if(NG===3||NG===5){const rs=S.G.map(G=>{const s=stand(G.T),t=s.order[1],p=G.T.length-1;return{t,g:G.name,w:s.w[t],l:s.l[t],r:p?s.w[t]/p:0}}).sort((p,q)=>q.r-p.r||q.w-p.w||p.g.localeCompare(q.g));const k=NG===3?1:3;
+    $('tables').innerHTML+=`<div class="card"><h2>Xếp hạng đội nhì bảng</h2><p class="note">So theo tỉ lệ thắng (vì các bảng có thể khác số đội). ${k} đội đầu được đi tiếp.</p><table><thead><tr><th>Hạng</th><th>Đội</th><th class="r">Thắng–Thua</th><th class="r">Tỉ lệ</th></tr></thead><tbody>${rs.map((x,i)=>`<tr class="${i<k?'top4':''}"><td class="rk num">${i+1}</td><td class="tn"><b>Đội ${x.t} · Bảng ${x.g}</b><small>${esc(nm(x.t))}</small></td><td class="r">${x.w}–${x.l}</td><td class="r pts">${Math.round(x.r*100)}%</td></tr>`).join('')}</tbody></table></div>`}
   $('tie').textContent=tie.length?`Có đội đồng hạng ở ${tie.join(', ')} ngay vị trí đi tiếp, cần tự phân định (ví dụ đánh thêm 1 trận).`:'';
 
-  $('fh').textContent=MODE==='grp'?'Bán kết & chung kết':'Chung kết';
+  $('fh').textContent=NG<=1?'Chung kết':NG===5?'Tứ kết, bán kết & chung kết':'Bán kết & chung kết';
   $('fnote').hidden=n===tot;
   $('finals').innerHTML=KO.map((st,i)=>`<div class="ko"><h3>Lượt ${L+1+i} · ${st.t}</h3>${st.ms.map(koCard).join('')}</div>`).join('');
-  const f1=KO[KO.length-1].ms[0],c=res.f1;
+  const f1=KO.flatMap(s=>s.ms).find(m=>m.k==='f1'),c=res.f1;
   $('champ').innerHTML=f1.a&&f1.b&&(c===f1.a||c===f1.b)?`<div class="champ"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#0b1a33"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" stroke="#0b1a33" stroke-width="3" fill="none"/><path d="M21 26h6v8h-6z" fill="#0b1a33"/><rect x="14" y="34" width="20" height="6" rx="2" fill="#0b1a33"/><circle cx="24" cy="13" r="4" fill="#d7ff3a"/></svg><small>VÔ ĐỊCH TỐI NAY</small><h2>Đội ${c}</h2><div>${esc(nm(c))}</div></div>`:'';
 
   $('pn').textContent=pn;
   $('courtsTxt').textContent=COURTS.length===1?'Sân '+COURTS[0]:'Sân '+COURTS.slice(0,-1).join(', ')+' & sân '+COURTS.at(-1);
   if(document.activeElement!==$('courtsIn'))$('courtsIn').value=COURTS.join(', ');
-  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===pm));
-  const pg=pn===N&&pm===MODE?S.G:groupsOf(pn,pm);
-  $('draw').hidden=pm!=='grp';
-  $('manual').hidden=pm!=='grp';
-  if(pm==='grp'){const {A,B}=pendingG();
-    $('mgrid').innerHTML=[...Array(pn)].map((_,i)=>{const t=i+1,g=pga[t];return `<div class="mrow"><div class="mt"><b>Đội ${t}</b><small>${esc(nm(t))}</small></div><div class="mseg"><button data-mg="${t}" data-g="A" aria-pressed="${g==='A'}">A</button><button data-mg="${t}" data-g="B" aria-pressed="${g==='B'}">B</button></div></div>`}).join('');
-    const ok=A.length>=2&&B.length>=2;$('mcount').textContent=`Bảng A: ${A.length} đội · Bảng B: ${B.length} đội`+(ok?'':' — mỗi bảng cần ít nhất 2 đội');$('mcount').classList.toggle('bad',!ok);$('saveGrp').disabled=!ok}
-  $('mnote').textContent=pm==='grp'?`${pn===N&&MODE==='grp'&&GA?'Đã chia bảng · ':''}Bảng A: Đội ${pg[0].T.join(', ')}. Bảng B: Đội ${pg[1].T.join(', ')}. Nhất A gặp Nhì B, Nhất B gặp Nhì A ở bán kết, rồi chung kết. Tối thiểu 4 đội.`:'Mọi đội gặp nhau, hạng 1 gặp hạng 2 ở chung kết, hạng 3 gặp hạng 4 tranh giải ba.';
+  $('pg').textContent=png;$('gname').textContent=png<=1?'Vòng tròn (1 bảng)':png+' bảng: '+LET.slice(0,png).join(', ');
+  const cur=pn===N&&png===NG,pgs=cur?S.G:groupsOf(pn,png);
+  $('draw').hidden=png<=1;
+  $('manual').hidden=png<=1;
+  if(png>1){const gs=pendingG();const L=LET.slice(0,png);
+    $('mgrid').innerHTML=[...Array(pn)].map((_,i)=>{const t=i+1,g=pga[t];return `<div class="mrow"><div class="mt"><b>Đội ${t}</b><small>${esc(nm(t))}</small></div><div class="mseg${png>3?' many':''}">${L.map(x=>`<button data-mg="${t}" data-g="${x}" aria-pressed="${g===x}">${x}</button>`).join('')}</div></div>`}).join('');
+    const ok=gs.every(x=>x.length>=2);$('mcount').textContent=gs.map((x,i)=>`Bảng ${L[i]}: ${x.length}`).join(' · ')+(ok?'':' — mỗi bảng cần ít nhất 2 đội');$('mcount').classList.toggle('bad',!ok);$('saveGrp').disabled=!ok}
+  const RULE={1:'Mọi đội gặp nhau, hạng 1 gặp hạng 2 ở chung kết, hạng 3 gặp hạng 4 tranh giải ba.',2:'Bán kết: Nhất A gặp Nhì B, Nhất B gặp Nhì A, rồi chung kết và tranh hạng 3.',3:'3 đội nhất bảng và 1 đội nhì tốt nhất vào bán kết (xếp hạt giống theo tỉ lệ thắng), rồi chung kết và tranh hạng 3.',4:'4 đội nhất bảng vào bán kết: Nhất A gặp Nhất D, Nhất B gặp Nhất C, rồi chung kết và tranh hạng 3.',5:'5 đội nhất bảng và 3 đội nhì tốt nhất vào tứ kết (xếp hạt giống theo tỉ lệ thắng), rồi bán kết, chung kết và tranh hạng 3.'};
+  $('mnote').textContent=(png>1?(cur&&GA?'Đã chia bảng · ':'')+pgs.map(g=>'Bảng '+g.name+': Đội '+g.T.join(', ')).join('. ')+'. ':'')+RULE[png]+` Tối thiểu ${minN(png)} đội.`;
   if(!skipNames&&!$('names').contains(document.activeElement)){
     $('names').innerHTML=S.T.map(t=>{const p=pair(t),g=grpOf(t);return `<fieldset class="nm"><legend>Đội ${t}${g?`<span class="gtag">Bảng ${g}</span>`:''}</legend><div class="two"><label>Nam<input id="n${t}a" data-t="${t}" data-f="nam" placeholder="Tên nam" maxlength="30" autocomplete="off" value="${esc(p.nam)}"></label><label>Nữ<input id="n${t}b" data-t="${t}" data-f="nu" placeholder="Tên nữ" maxlength="30" autocomplete="off" value="${esc(p.nu)}"></label></div></fieldset>`}).join('');
   }
@@ -412,33 +451,33 @@ document.addEventListener('click',e=>{
   if(tab){document.querySelectorAll('[data-tab]').forEach(x=>{const on=x===tab;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on});scrollTo(0,0);return}
   const mg=e.target.closest('[data-mg]');
   if(mg){pendingG();pga[+mg.dataset.mg]=mg.dataset.g;render(true);return}
-  const md=e.target.closest('[data-mode]');
-  if(md){pm=md.dataset.mode;pn=clampN(pn,pm);render(true)}
 });
 $('names').addEventListener('change',e=>{const d=e.target.dataset;if(d.t)setName(+d.t,d.f,e.target.value)});
 $('names').addEventListener('focusin',e=>{if(!unlocked&&e.target.tagName==='INPUT'){e.target.blur();guard(()=>{render();setTimeout(()=>{const el=$(e.target.id);if(el)el.focus()},50)})}});
-$('minus').onclick=()=>{pn=clampN(pn-1,pm);pga=null;$('pn').textContent=pn;render(true)};
-$('plus').onclick=()=>{pn=clampN(pn+1,pm);pga=null;$('pn').textContent=pn;render(true)};
+$('gminus').onclick=()=>{png=clampG(png-1);pn=clampN(pn,png);pga=null;render(true)};
+$('gplus').onclick=()=>{png=clampG(png+1);pn=clampN(pn,png);pga=null;render(true)};
+$('minus').onclick=()=>{pn=clampN(pn-1,png);pga=null;$('pn').textContent=pn;render(true)};
+$('plus').onclick=()=>{pn=clampN(pn+1,png);pga=null;$('pn').textContent=pn;render(true)};
 $('apply').onclick=()=>guard(()=>{
-  const fmt=pm==='grp'?'chia 2 bảng':'vòng tròn';
+  const fmt=png>1?'chia '+png+' bảng':'vòng tròn';
   const cs=parseCourts($('courtsIn').value);
   if(!cs){ask('Số sân chưa hợp lệ. Nhập các số sân cách nhau bằng dấu phẩy, ví dụ: 6, 7',null);return}
   const sameCourts=JSON.stringify(cs)===JSON.stringify(COURTS),sameCount=cs.length===COURTS.length;
   const go=()=>document.querySelector('[data-tab=lich]').click();
-  if(pn===N&&pm===MODE&&sameCount){if(!sameCourts){setCfg(N,MODE,GA,cs,true)}if(sameCourts&&!Object.keys(res).length){go();return}if(!sameCourts){go();return}}
+  if(pn===N&&png===NG&&sameCount){if(!sameCourts){setCfg(N,NG,GA,cs,true)}if(sameCourts&&!Object.keys(res).length){go();return}if(!sameCourts){go();return}}
   const ctxt=cs.length+' sân ('+cs.join(', ')+')';
   const msg=Object.keys(res).length?`Tạo lịch mới (${pn} đội, ${fmt}, ${ctxt}) sẽ xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.`:`Tạo lịch đấu ${pn} đội, ${fmt}, ${ctxt}?`;
-  ask(msg,()=>{setCfg(pn,pm,GA&&pm==='grp'&&pn===N?GA:null,cs);go()});
+  ask(msg,()=>{setCfg(pn,png,pn===N&&png===NG?GA:null,cs);go()});
 });
 $('saveGrp').onclick=()=>guard(()=>{
-  const {A,B}=pendingG();if(A.length<2||B.length<2)return;
+  const gs=pendingG();if(!gs.every(x=>x.length>=2))return;
   const cs=parseCourts($('courtsIn').value)||COURTS;
-  const msg=`Lưu chia bảng: Bảng A gồm Đội ${A.join(', ')}; Bảng B gồm Đội ${B.join(', ')}. `+(Object.keys(res).length?'Lịch sẽ được tạo lại và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.':'Lịch vòng bảng sẽ được tạo theo cách chia này.');
-  ask(msg,()=>{setCfg(pn,'grp',[A,B],cs);pga=null;document.querySelector('[data-tab=lich]').click()});
+  const msg=`Lưu chia ${png} bảng: `+gs.map((x,i)=>`Bảng ${LET[i]} gồm Đội ${x.join(', ')}`).join('; ')+'. '+(Object.keys(res).length?'Lịch sẽ được tạo lại và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.':'Lịch vòng bảng sẽ được tạo theo cách chia này.');
+  ask(msg,()=>{setCfg(pn,png,gs,cs);pga=null;document.querySelector('[data-tab=lich]').click()});
 });
 $('draw').onclick=()=>guard(()=>{
-  const go=()=>{const s=shuffle([...Array(pn)].map((_,i)=>i+1)),k=Math.ceil(pn/2);setCfg(pn,'grp',[s.slice(0,k),s.slice(k)]);pga=null};
-  if(Object.keys(res).length)ask(`Bốc thăm lại sẽ tạo lịch mới cho ${pn} đội và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.`,go);else go();
+  const go=()=>{const s=shuffle([...Array(pn)].map((_,i)=>i+1)),gs=LET.slice(0,png).map(()=>[]);s.forEach((t,i)=>gs[i%png].push(t));setCfg(pn,png,gs,parseCourts($('courtsIn').value)||COURTS);pga=null};
+  if(Object.keys(res).length)ask(`Bốc thăm chia ${png} bảng sẽ tạo lịch mới cho ${pn} đội và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.`,go);else go();
 });
 $('reset').onclick=()=>guard(()=>ask('Xoá hết kết quả các trận, bán kết và chung kết? Tên đội vẫn giữ.',clearAll));
 $('pinok').onclick=tryPin;$('pinin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
@@ -447,7 +486,7 @@ $('lockbtn').onclick=()=>{if(unlocked){unlocked=false;try{localStorage.removeIte
 $('no').onclick=()=>{$('dlg').hidden=true;onYes=null};
 $('yes').onclick=()=>{$('dlg').hidden=true;const f=onYes;onYes=null;if(f)f()};
 
-loadLocal();if(!S){S=build(N,MODE,GA)}render();lockUI();
+loadLocal();if(!S){S=build(N,NG,GA)}render();lockUI();
 (function stream(){
   let es,tm=setTimeout(()=>{$('sync').textContent='Mạng chậm, đang thử kết nối…'},10000);
   try{es=new EventSource(FB+'.json')}catch(e){$('sync').textContent='Trình duyệt không hỗ trợ đồng bộ.';return}
