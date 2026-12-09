@@ -71,6 +71,7 @@ main{max-width:640px;margin:auto;padding:18px 14px}
   <button role="tab" data-tab="lich" aria-selected="true">Lịch đấu</button>
   <button role="tab" data-tab="bxh" aria-selected="false">Bảng điểm</button>
   <button role="tab" data-tab="doi" aria-selected="false">Đội</button>
+  <button role="tab" data-tab="boc" aria-selected="false">Bốc cặp</button>
 </div></nav>
 
 <style>
@@ -213,6 +214,47 @@ tr:last-child td{border-bottom:0}
   <div class="card"><h2>Tên đội</h2><p class="note">Nhập tên nam và nữ của từng đội, sẽ hiện thành "Đạt – Thảo". Tên được lưu khi bạn gõ xong một ô.</p><div id="names"></div></div>
   <button class="reset" id="reset">Xoá toàn bộ kết quả</button>
   <p class="sync" id="sync">Đang kết nối…</p>
+</main>
+
+<style>
+.bin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bin label{display:block;font-weight:800;font-family:"Barlow Condensed";font-size:20px;font-style:italic}
+.bin label .cnt{font-family:"Be Vietnam Pro";font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:3px;background:var(--ball);color:#0b1a33}
+.bin label.s2 .cnt{background:var(--coral);color:#fff}
+.bin textarea{display:block;width:100%;margin-top:6px;min-height:220px;font:inherit;font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-size:16px;line-height:1.6;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:var(--ink);resize:vertical}
+.bin textarea:focus{border-color:var(--ball)}
+.bwarn{font-size:14px;color:var(--coral);min-height:20px;margin:10px 0 0;font-weight:700}
+.bbtn{width:100%;min-height:56px;margin-top:10px;border-radius:14px;border:0;background:var(--ball);color:#0b1a33;font-weight:800;font-size:18px;box-shadow:0 6px 20px #d7ff3a40}
+.bbtn:disabled{opacity:.4;box-shadow:none}
+.bres{list-style:none;margin:0;padding:0;counter-reset:p}
+.bres li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);animation:pop .35s both}
+.bres li b{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-size:22px;color:var(--ball);min-width:66px}
+.bres li span{flex:1;min-width:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.bres li i{font-style:normal;color:var(--coral)}
+.bres li.left b{color:var(--mute)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bres li{animation:none}}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.brow button{min-height:50px;border-radius:12px;font-weight:700}
+.brow .again{border:2px dashed var(--ball);background:#d7ff3a0f;color:var(--ball)}
+.brow .use{border:0;background:var(--court);color:#fff}
+.bclear{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;margin-top:8px;padding:8px 0}
+</style>
+<main id="boc" role="tabpanel" hidden>
+  <div class="card"><h2>Bốc cặp ngẫu nhiên</h2>
+    <p class="note">Mỗi dòng một tên. Mỗi người số 1 sẽ được ghép ngẫu nhiên với một người số 2.</p>
+    <div class="bin">
+      <label class="s1" for="b1">Số 1 <span class="cnt" id="c1">0</span><textarea id="b1" placeholder="Đạt&#10;Huy&#10;Nam…" autocomplete="off" spellcheck="false"></textarea></label>
+      <label class="s2" for="b2">Số 2 <span class="cnt" id="c2">0</span><textarea id="b2" placeholder="Thảo&#10;Linh&#10;Vy…" autocomplete="off" spellcheck="false"></textarea></label>
+    </div>
+    <p class="bwarn" id="bwarn"></p>
+    <button class="bbtn" id="bgo" disabled>Bốc cặp</button>
+    <button class="bclear" id="bclr">Xoá danh sách</button>
+  </div>
+  <div class="card" id="bout" hidden><h2>Kết quả</h2><ul class="bres" id="blist"></ul>
+    <div class="brow"><button class="again" id="bagain">Bốc lại</button><button class="use" id="buse">Dùng làm tên đội</button></div>
+    <p class="note" style="margin:10px 0 0">"Dùng làm tên đội" ghi số 1 vào ô nam, số 2 vào ô nữ, và đặt số đội bằng số cặp.</p>
+  </div>
 </main>
 <div class="dlg" id="pindlg" hidden><div><p><b>Nhập password trọng tài</b><br><small style="color:var(--mute)">Chỉ người chấm mới cần password. Người xem không cần nhập.</small></p><input id="pinin" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Password"><p id="pinerr" class="pinerr"></p><button class="danger" id="pinok">Mở khoá</button><button id="pincancel">Huỷ</button></div></div>
 <div class="dlg" id="dlg" hidden><div><p id="dmsg"></p><button class="danger" id="yes">Đồng ý</button><button id="no">Huỷ</button></div></div>
@@ -494,6 +536,41 @@ $('pincancel').onclick=()=>{$('pindlg').hidden=true;pinNext=null};
 $('lockbtn').onclick=()=>{if(unlocked){unlocked=false;try{localStorage.removeItem('pb_pin')}catch(e){}lockUI()}else guard(()=>{})};
 $('no').onclick=()=>{$('dlg').hidden=true;onYes=null};
 $('yes').onclick=()=>{$('dlg').hidden=true;const f=onYes;onYes=null;if(f)f()};
+
+// ---- Bốc cặp ----
+const bList=id=>[...new Set($(id).value.split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean))];
+let bPairs=null;
+function bSave(){try{localStorage.setItem('pb_boc',JSON.stringify({a:$('b1').value,b:$('b2').value,p:bPairs}))}catch(e){}}
+function bRender(){
+  const A=bList('b1'),B=bList('b2');$('c1').textContent=A.length;$('c2').textContent=B.length;
+  const k=Math.min(A.length,B.length);
+  $('bwarn').textContent=!A.length&&!B.length?'':k<1?'Cần ít nhất 1 người mỗi bên.':A.length!==B.length?`Lệch ${Math.abs(A.length-B.length)} người: ${k} cặp, còn dư ${Math.abs(A.length-B.length)} người số ${A.length>B.length?1:2}.`:'';
+  $('bgo').disabled=k<1;$('bgo').textContent=k?`Bốc ${k} cặp`:'Bốc cặp';
+  $('bout').hidden=!bPairs;if(!bPairs)return;
+  $('blist').innerHTML=bPairs.p.map((x,i)=>`<li style="animation-delay:${i*70}ms"><b>Đội ${i+1}</b><span>${esc(x[0])} <i>–</i> ${esc(x[1])}</span></li>`).join('')+
+    bPairs.left.map(x=>`<li class="left"><b>Dư</b><span>${esc(x)}</span></li>`).join('');
+  $('buse').disabled=bPairs.p.length<2;
+}
+function bDraw(){const A=shuffle(bList('b1')),B=shuffle(bList('b2')),k=Math.min(A.length,B.length);if(!k)return;
+  bPairs={p:A.slice(0,k).map((a,i)=>[a,B[i]]),left:[...A.slice(k),...B.slice(k)]};bRender();bSave();$('bout').scrollIntoView({behavior:'smooth',block:'start'})}
+try{const d=JSON.parse(localStorage.getItem('pb_boc')||'{}');$('b1').value=d.a||'';$('b2').value=d.b||'';bPairs=d.p&&Array.isArray(d.p.p)?d.p:null}catch(e){}
+bRender();
+['b1','b2'].forEach(id=>$(id).addEventListener('input',()=>{bRender();bSave()}));
+$('bgo').onclick=bDraw;$('bagain').onclick=bDraw;
+$('bclr').onclick=()=>ask('Xoá cả hai danh sách và kết quả bốc cặp?',()=>{$('b1').value='';$('b2').value='';bPairs=null;bRender();bSave()});
+$('buse').onclick=()=>guard(()=>{
+  if(!bPairs)return;const P=bPairs.p.slice(0,20),n=P.length;
+  if(n<minN(NG)&&n<minN(1)){ask(`Cần ít nhất ${minN(1)} cặp để tạo lịch.`,null);return}
+  const g=n>=minN(NG)?NG:1;
+  const chg=n!==N||g!==NG;
+  const msg=`Đặt tên ${n} đội theo kết quả bốc cặp`+(chg?` và tạo lịch mới ${n} đội (${g>1?'chia '+g+' bảng':'vòng tròn'})`+(Object.keys(res).length?', xoá toàn bộ kết quả đã ghi':''):'')+'?';
+  ask(msg,()=>{
+    if(chg)setCfg(n,g,null,COURTS);
+    const nm={};P.forEach((x,i)=>nm['t'+(i+1)]={nam:x[0],nu:x[1]});
+    names={};Object.entries(nm).forEach(([k,v])=>names[k]=v);setPath('names',nm);render();saveLocal();put('names',nm);
+    document.querySelector('[data-tab=doi]').click();
+  });
+});
 
 loadLocal();if(!S){S=build(N,NG,GA)}render();lockUI();
 (function stream(){
