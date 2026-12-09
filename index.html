@@ -114,7 +114,7 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .court.final .ctag{color:#ffd0d6}
 </style>
 <main id="lich" role="tabpanel">
-  <button class="lockbtn" id="lockbtn">Nhập PIN để chấm điểm</button>
+  <button class="lockbtn" id="lockbtn">Nhập password để chấm điểm</button>
   <div id="rounds"></div>
 </main>
 
@@ -184,7 +184,7 @@ tr:last-child td{border-bottom:0}
   <button class="reset" id="reset">Xoá toàn bộ kết quả</button>
   <p class="sync" id="sync">Đang kết nối…</p>
 </main>
-<div class="dlg" id="pindlg" hidden><div><p><b>Nhập mã PIN trọng tài</b><br><small style="color:var(--mute)">Chỉ người chấm mới cần PIN. Người xem không cần nhập.</small></p><input id="pinin" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Mã PIN"><p id="pinerr" class="pinerr"></p><button class="danger" id="pinok">Mở khoá</button><button id="pincancel">Huỷ</button></div></div>
+<div class="dlg" id="pindlg" hidden><div><p><b>Nhập password trọng tài</b><br><small style="color:var(--mute)">Chỉ người chấm mới cần password. Người xem không cần nhập.</small></p><input id="pinin" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Password"><p id="pinerr" class="pinerr"></p><button class="danger" id="pinok">Mở khoá</button><button id="pincancel">Huỷ</button></div></div>
 <div class="dlg" id="dlg" hidden><div><p id="dmsg"></p><button class="danger" id="yes">Đồng ý</button><button id="no">Huỷ</button></div></div>
 
 <script>
@@ -374,8 +374,8 @@ function render(skipNames){
 
 let pinNext=null;
 function guard(fn){if(unlocked)return fn();pinNext=fn;$('pinerr').textContent='';$('pinin').value='';$('pindlg').hidden=false;setTimeout(()=>$('pinin').focus(),50)}
-function tryPin(){if($('pinin').value.trim()===PIN){unlocked=true;try{localStorage.setItem('pb_pin',PIN)}catch(e){}$('pindlg').hidden=true;lockUI();const f=pinNext;pinNext=null;if(f)f()}else{$('pinerr').textContent='Sai mã PIN, thử lại.'}}
-function lockUI(){$('lockbtn').textContent=unlocked?'Đang ở chế độ trọng tài · Khoá lại':'Nhập PIN để chấm điểm';$('lockbtn').classList.toggle('on',unlocked)}
+function tryPin(){if($('pinin').value.trim()===PIN){unlocked=true;try{localStorage.setItem('pb_pin',PIN)}catch(e){}$('pindlg').hidden=true;lockUI();const f=pinNext;pinNext=null;if(f)f()}else{$('pinerr').textContent='Sai password, thử lại.'}}
+function lockUI(){$('lockbtn').textContent=unlocked?'Đang ở chế độ trọng tài · Khoá lại':'Nhập password để chấm điểm';$('lockbtn').classList.toggle('on',unlocked)}
 function ask(msg,fn){$('dmsg').textContent=msg;onYes=fn;$('dlg').hidden=false}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.team');
