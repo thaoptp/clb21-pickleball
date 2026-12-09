@@ -169,6 +169,11 @@ tr:last-child td{border-bottom:0}
 .mseg button[aria-pressed=true][data-g=D]{background:#b79bff;color:#0b1a33}
 .mseg button[aria-pressed=true][data-g=E]{background:#ffb454;color:#0b1a33}
 .mseg.many button{min-width:38px}
+.gnum{display:flex;align-items:center;gap:12px;margin:0 0 12px}.gnum[hidden]{display:none}
+.gnum span{font-weight:700;color:var(--mute);font-size:14px;white-space:nowrap}
+.gbtns{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gbtns button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#ffffff0a;font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-size:28px;color:var(--ink);transition:transform .15s,background .2s}
+.gbtns button[aria-checked=true]{background:var(--ball);border-color:var(--ball);color:#0b1a33;transform:scale(1.05);box-shadow:0 4px 14px #d7ff3a40}
 .gstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;padding:8px 10px;background:#00000040;border-radius:14px}
 .gstep span{font-weight:700;color:var(--mute);font-size:14px;margin-right:auto}
 .gstep button{min-width:46px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;font-size:22px;font-weight:700}
@@ -198,7 +203,8 @@ tr:last-child td{border-bottom:0}
 </style>
 <main id="doi" role="tabpanel" hidden>
   <div class="card"><h2>Thể thức &amp; số đội</h2>
-    <div class="gstep"><span>Số bảng</span><button id="gminus" aria-label="Bớt 1 bảng">−</button><output id="pg" class="num">1</output><button id="gplus" aria-label="Thêm 1 bảng">+</button><small id="gname">Vòng tròn</small></div>
+    <div class="seg" role="radiogroup" aria-label="Thể thức"><button data-fmt="rr" role="radio">Vòng tròn</button><button data-fmt="grp" role="radio">Chia bảng</button></div>
+    <div class="gnum" id="gnum" hidden><span>Số bảng</span><div class="gbtns" role="radiogroup" aria-label="Số bảng"><button data-gn="2" role="radio">2</button><button data-gn="3" role="radio">3</button><button data-gn="4" role="radio">4</button><button data-gn="5" role="radio">5</button></div></div>
     <p class="note" id="mnote"></p>
     <div class="step"><button id="minus" aria-label="Bớt 1 đội">−</button><output id="pn" class="num">6</output><button id="plus" aria-label="Thêm 1 đội">+</button><button class="go" id="apply">Tạo lịch đấu</button></div>
     <label class="crt">Số sân đang thuê <small>(cách nhau bằng dấu phẩy, 1–4 sân)</small><input id="courtsIn" inputmode="numeric" autocomplete="off" placeholder="6, 7" maxlength="20"></label>
@@ -425,7 +431,8 @@ function render(skipNames){
   $('pn').textContent=pn;
   $('courtsTxt').textContent=COURTS.length===1?'Sân '+COURTS[0]:'Sân '+COURTS.slice(0,-1).join(', ')+' & sân '+COURTS.at(-1);
   if(document.activeElement!==$('courtsIn'))$('courtsIn').value=COURTS.join(', ');
-  $('pg').textContent=png;$('gname').textContent=png<=1?'Vòng tròn (1 bảng)':png+' bảng: '+LET.slice(0,png).join(', ');
+  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-checked',(b.dataset.fmt==='grp')===(png>1)));
+  $('gnum').hidden=png<=1;document.querySelectorAll('[data-gn]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.gn===png));
   const cur=pn===N&&png===NG,pgs=cur?S.G:groupsOf(pn,png);
   $('draw').hidden=png<=1;
   $('manual').hidden=png<=1;
@@ -454,8 +461,10 @@ document.addEventListener('click',e=>{
 });
 $('names').addEventListener('change',e=>{const d=e.target.dataset;if(d.t)setName(+d.t,d.f,e.target.value)});
 $('names').addEventListener('focusin',e=>{if(!unlocked&&e.target.tagName==='INPUT'){e.target.blur();guard(()=>{render();setTimeout(()=>{const el=$(e.target.id);if(el)el.focus()},50)})}});
-$('gminus').onclick=()=>{png=clampG(png-1);pn=clampN(pn,png);pga=null;render(true)};
-$('gplus').onclick=()=>{png=clampG(png+1);pn=clampN(pn,png);pga=null;render(true)};
+let lastG=2;
+const setPG=g=>{png=clampG(g);if(png>1)lastG=png;pn=clampN(pn,png);pga=null;render(true)};
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>setPG(b.dataset.fmt==='rr'?1:(png>1?png:lastG)));
+document.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>setPG(+b.dataset.gn));
 $('minus').onclick=()=>{pn=clampN(pn-1,png);pga=null;$('pn').textContent=pn;render(true)};
 $('plus').onclick=()=>{pn=clampN(pn+1,png);pga=null;$('pn').textContent=pn;render(true)};
 $('apply').onclick=()=>guard(()=>{
