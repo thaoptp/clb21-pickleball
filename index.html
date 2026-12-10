@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-o
 .prow .num{font-size:26px;color:#fff}
 nav.tabs{position:sticky;top:0;z-index:5;background:#070d1fe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.tabs div{display:flex;max-width:640px;margin:auto;padding:0 8px}
-nav.tabs button{flex:1;background:none;border:0;padding:14px 4px 12px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;min-height:48px}
+nav.tabs button{flex:1;background:none;border:0;padding:14px 2px 12px;font-size:14px;white-space:nowrap;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;min-height:48px}
 nav.tabs button[aria-selected=true]{color:var(--ball);border-color:var(--ball)}
 main{max-width:640px;margin:auto;padding:18px 14px}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -72,6 +72,7 @@ main{max-width:640px;margin:auto;padding:18px 14px}
   <button role="tab" data-tab="bxh" aria-selected="false">Bảng điểm</button>
   <button role="tab" data-tab="doi" aria-selected="false">Đội</button>
   <button role="tab" data-tab="boc" aria-selected="false">Bốc cặp</button>
+  <button role="tab" data-tab="hist" aria-selected="false">Thành tích</button>
 </div></nav>
 
 <style>
@@ -79,6 +80,22 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .stage::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d7ff3a66,transparent)}
 .stage.fin{color:var(--coral);margin-top:30px}.stage.fin::after{background:linear-gradient(90deg,#ff6b7d88,transparent)}
 .round{margin:0 0 22px}
+.team.ff{opacity:.6;border-style:dashed}.ffl{position:absolute;top:6px;left:8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--coral);color:#fff;border-radius:6px;padding:1px 6px}
+.ffgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ffgrid button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:#ffffff0a;text-align:left;padding:8px 12px;color:var(--ink)}
+.ffgrid b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:20px;line-height:1.1}.ffgrid small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffgrid button[aria-pressed=true]{background:#ff6b7d26;border-color:var(--coral)}.ffgrid button[aria-pressed=true] small{color:var(--coral);font-weight:800}
+.xbtn{width:100%;min-height:52px;margin:0 0 16px;border-radius:14px;border:0;background:var(--coral);color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 20px #ff6b7d40}
+.xprev{position:fixed;inset:0;z-index:9;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}.xprev[hidden]{display:none}
+.xprev img{max-width:100%;max-height:72vh;border-radius:12px;box-shadow:0 10px 40px #000}
+.xprev div{display:flex;gap:10px;width:100%;max-width:420px}.xprev button{flex:1;min-height:50px;border-radius:12px;font-weight:800;border:1px solid var(--line);background:#ffffff14;color:var(--ink)}.xprev button.pri{background:var(--ball);color:#0b1a33;border:0}
+.xprev p{margin:0;color:var(--mute);font-size:13px;text-align:center}
+.sday{display:flex;gap:8px;align-items:stretch}.sday input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:var(--ink);min-height:48px;color-scheme:dark}
+.sday button{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--court);color:#fff;font-weight:700}.sday button:disabled{opacity:.45}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.hrow div{flex:1;min-width:0}.hrow b{display:block}.hrow small{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.hrow button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #ff6b7d66;background:none;color:var(--coral);font-weight:700;font-size:13px}
+.vd{color:var(--ball);font-weight:800}
+.rep{font-style:normal;font-size:11px;font-weight:800;background:var(--coral);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .round .court:not(.final){background:linear-gradient(160deg,#163c8f,#0e2b66)}
 .round.even .court:not(.final){background:linear-gradient(160deg,#4a86ec,#3369c6)}
 .rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 10px}
@@ -142,10 +159,13 @@ tr:last-child td{border-bottom:0}
 .ko h3{font-size:20px;font-style:italic;margin:14px 0 8px;color:#ffd0d6}
 </style>
 <main id="bxh" role="tabpanel" hidden>
+  <button class="xbtn" id="xport">Xuất ảnh kết quả để gửi Zalo</button>
   <div id="champ"></div>
   <div id="tables"></div><p class="warn" id="tie"></p>
   <div class="card"><h2 id="fh">Vòng loại trực tiếp</h2><p class="note" id="fnote">Mở khi xong vòng bảng.</p><div id="finals"></div></div>
+  <div class="card"><h2>Lưu vào thành tích CLB</h2><p class="note">Lưu kết quả buổi này để cộng dồn bảng xếp hạng cá nhân ở tab Thành tích. Lưu lại cùng ngày sẽ ghi đè.</p><div class="sday"><input type="date" id="dayIn" aria-label="Ngày thi đấu"><button id="saveDay">Lưu buổi này</button></div></div>
 </main>
+<div class="xprev" id="xprev" hidden><img id="ximg" alt="Ảnh kết quả"><p>Bấm Gửi để chọn Zalo, hoặc nhấn giữ ảnh để lưu.</p><div><button id="xclose">Đóng</button><button id="xsave">Tải ảnh</button><button class="pri" id="xshare">Gửi</button></div></div>
 
 <style>
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#00000040;padding:5px;border-radius:14px;margin:6px 0 10px}
@@ -214,6 +234,7 @@ tr:last-child td{border-bottom:0}
     <button class="draw" id="draw">Bốc thăm chia bảng ngẫu nhiên</button>
     <div class="manual" id="manual" hidden><h3>Hoặc trọng tài tự xếp bảng</h3><p class="note" id="mhelp">Chạm chọn bảng cho từng đội, mỗi bảng ít nhất 2 đội, rồi bấm Lưu.</p><div id="mgrid"></div><p class="mcount" id="mcount"></p><button class="go2" id="saveGrp">Lưu chia bảng</button></div></div>
   <div class="card"><h2>Tên đội</h2><p class="note">Nhập tên nam và nữ của từng đội, sẽ hiện thành "Đạt – Thảo". Tên được lưu khi bạn gõ xong một ô.</p><div id="names"></div></div>
+  <div class="card"><h2>Đội vắng / bỏ cuộc</h2><p class="note">Chạm đội để đánh dấu vắng. Đội đó thua mọi trận chưa đánh, các trận đã chấm giữ nguyên. Chạm lại để bỏ đánh dấu.</p><div class="ffgrid" id="ffbox"></div></div>
   <button class="reset" id="reset">Xoá toàn bộ kết quả</button>
   <p class="sync" id="sync">Đang kết nối…</p>
 </main>
@@ -242,6 +263,10 @@ tr:last-child td{border-bottom:0}
 .brow .use{border:0;background:var(--court);color:#fff}
 .bclear{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;margin-top:8px;padding:8px 0}
 </style>
+<main id="hist" role="tabpanel" hidden>
+  <div class="card"><h2>Bảng xếp hạng cá nhân</h2><p class="note">Cộng dồn từ các buổi đã lưu. Xếp theo số trận thắng, rồi số lần vô địch. Tên phải gõ giống nhau giữa các buổi để được cộng chung.</p><div id="pstat"></div></div>
+  <div class="card"><h2>Các buổi đã lưu</h2><div id="hlist"></div></div>
+</main>
 <main id="boc" role="tabpanel" hidden>
   <div class="card"><h2>Bốc cặp ngẫu nhiên</h2>
     <p class="note">Mỗi dòng một tên. Mỗi người số 1 sẽ được ghép ngẫu nhiên với một người số 2.</p>
@@ -254,7 +279,7 @@ tr:last-child td{border-bottom:0}
     <button class="bclear" id="bclr">Xoá danh sách</button>
   </div>
   <div class="card" id="bout" hidden><h2>Kết quả</h2><ul class="bres" id="blist"></ul>
-    <div class="brow"><button class="again" id="bagain">Bốc lại</button><button class="use" id="buse">Dùng làm tên đội</button></div>
+    <p class="note" id="bnote" style="margin:10px 0 0;color:var(--ball)"></p><div class="brow"><button class="again" id="bagain">Bốc lại</button><button class="use" id="buse">Dùng làm tên đội</button></div>
     <p class="note" style="margin:10px 0 0">"Dùng làm tên đội" ghi số 1 vào ô nam, số 2 vào ô nữ, và đặt số đội bằng số cặp.</p>
   </div>
 </main>
@@ -329,9 +354,11 @@ const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 const WH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="5"/><path d="M11.5 10.5L21 6v4l-7.5 2.5"/><path d="M8 9V5"/></svg>';
 const tip=(pending,ready=true)=>!ready?'':pending?`<div class="tip">${TAP}<div>Chạm vào đội THẮNG để ghi kết quả<span>Chạm lại lần nữa để bỏ chọn</span></div></div>`:`<div class="tip ok">${OK}Lượt này đã chấm xong</div>`;
 const allM=()=>S.slots.flatMap(s=>s.ms);
-const winOf=m=>{const x=res[pk(m.a,m.b)];return x===m.a||x===m.b?x:null};
+let FF={};
+const ewin=(k,a,b)=>{const x=res[k];if(x===a||x===b)return x;if(!a||!b)return null;if(FF[a]&&!FF[b])return b;if(FF[b]&&!FF[a])return a;return null};
+const winOf=m=>ewin(pk(m.a,m.b),m.a,m.b);
 const total=()=>allM().length;
-const done=()=>allM().filter(winOf).length;
+const done=()=>allM().filter(m=>winOf(m)||(FF[m.a]&&FF[m.b])).length;
 const grpOf=t=>{const g=S.G.find(g=>g.T.includes(t));return g&&g.name};
 
 const FB='https://clb21-pickleball-8976d-default-rtdb.asia-southeast1.firebasedatabase.app/clb21';
@@ -343,6 +370,7 @@ let tree={};
 function applyTree(t,quiet){
   tree=t||{};
   const c=tree.config||{};let g=clampG(c.g||(cleanMode(c.mode)==='grp'?2:1)),n=clampN(c.n||6,g),m=g>1?'grp':'rr';
+  FF={};Object.keys(c.ff||{}).forEach(k=>{const t=+String(k).replace('t','');if(t>=1&&t<=n)FF[t]=1});
   const vals=x=>x?Object.values(x).map(Number):null;
   let ga=c.gs?LET.slice(0,g).map(L=>vals(c.gs[L])||[]):(c.a&&c.b&&g===2?[vals(c.a),vals(c.b)]:null);if(!validGA(ga,n,g))ga=null;
   res={};Object.entries(tree.results||{}).forEach(([k,v])=>{if(typeof v==='number')res[k]=v});
@@ -373,8 +401,11 @@ function setCfg(n,g,ga,cs,keep){
   if(cs)COURTS=cs;
   NG=clampG(g);png=NG;MODE=NG>1?'grp':'rr';N=n;GA=validGA(ga,n,NG)?ga:null;pn=n;pm=MODE;S=build(N,NG,GA);
   const c={n:N,mode:MODE,g:NG,courts:COURTS};if(GA){c.gs={};GA.forEach((x,i)=>c.gs[LET[i]]=x)}
+  if(keep){Object.keys(FF).forEach(t=>{if(+t>N)delete FF[t]});if(Object.keys(FF).length)c.ff=ffObj()}else FF={};
   setPath('config',c);render();saveLocal();put('config',c);
 }
+const ffObj=()=>{const o={};Object.keys(FF).forEach(k=>o['t'+k]=true);return o};
+function setFF(t,on){if(on)FF[t]=1;else delete FF[t];const o=Object.keys(FF).length?ffObj():null;setPath('config/ff',o);render();saveLocal();put('config/ff',o)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function stand(T){
@@ -388,7 +419,7 @@ function stand(T){
 /* Vòng loại trực tiếp: mỗi trận có nhãn chỗ trống và đội thật khi đã xác định */
 function knockout(){
   const n=done(),tot=total(),ready=n===tot,W=k=>res[k];
-  const pick=(m)=>{const w=W(m.k);return m.a&&m.b&&(w===m.a||w===m.b)?w:null};
+  const pick=(m)=>m.a&&m.b?ewin(m.k,m.a,m.b):null;
   const lose=(m)=>{const w=pick(m);return w?(w===m.a?m.b:m.a):null};
   const M=(k,lab,pa,pb,a,b)=>({k,lab,pa,pb,a:a||null,b:b||null});
   let stages;
@@ -430,11 +461,11 @@ function knockout(){
 
 function teamBtn(k,t,w){
   const cls=w==null?'':(w===t?'win':'lose');
-  return `<button class="team ${cls}" data-k="${k}" data-t="${t}" aria-pressed="${w===t}"><b>Đội ${t}</b><small>${esc(nm(t))||'&nbsp;'}</small><span class="tick">THẮNG</span></button>`;
+  return `<button class="team ${cls}${FF[t]?' ff':''}" data-k="${k}" data-t="${t}" aria-pressed="${w===t}">${FF[t]?'<em class="ffl">VẮNG</em>':''}<b>Đội ${t}</b><small>${esc(nm(t))||'&nbsp;'}</small><span class="tick">THẮNG</span></button>`;
 }
 function koCard(m){
   let body;
-  if(m.a&&m.b){const w=res[m.k],ww=(w===m.a||w===m.b)?w:null;body=teamBtn(m.k,m.a,ww)+'<span>VS</span>'+teamBtn(m.k,m.b,ww)}
+  if(m.a&&m.b){const ww=ewin(m.k,m.a,m.b);body=teamBtn(m.k,m.a,ww)+'<span>VS</span>'+teamBtn(m.k,m.b,ww)}
   else{const ph=(p,t)=>t?`<button class="team" disabled><b>Đội ${t}</b><small>${esc(nm(t))||esc(p)}</small></button>`:`<button class="team" disabled><b>${esc(p)}</b><small>chưa xác định</small></button>`;body=ph(m.pa,m.a)+'<span>VS</span>'+ph(m.pb,m.b)}
   return `<div class="court final"><div class="ctag"><span>${m.lab}</span></div><div class="vs">${body}</div></div>`;
 }
@@ -469,9 +500,11 @@ function render(skipNames){
   $('fh').textContent=NG<=1?'Chung kết':NG===5?'Tứ kết, bán kết & chung kết':'Bán kết & chung kết';
   $('fnote').hidden=n===tot;
   $('finals').innerHTML=KO.map((st,i)=>`<div class="ko"><h3>Lượt ${L+1+i} · ${st.t}</h3>${st.ms.map(koCard).join('')}</div>`).join('');
-  const f1=KO.flatMap(s=>s.ms).find(m=>m.k==='f1'),c=res.f1;
+  const f1=KO.flatMap(s=>s.ms).find(m=>m.k==='f1'),c=f1.a&&f1.b?ewin('f1',f1.a,f1.b):null;
   $('champ').innerHTML=f1.a&&f1.b&&(c===f1.a||c===f1.b)?`<div class="champ"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#0b1a33"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" stroke="#0b1a33" stroke-width="3" fill="none"/><path d="M21 26h6v8h-6z" fill="#0b1a33"/><rect x="14" y="34" width="20" height="6" rx="2" fill="#0b1a33"/><circle cx="24" cy="13" r="4" fill="#d7ff3a"/></svg><small>VÔ ĐỊCH TỐI NAY</small><h2>Đội ${c}</h2><div>${esc(nm(c))}</div></div>`:'';
 
+  $('ffbox').innerHTML=S.T.map(t=>`<button data-ff="${t}" aria-pressed="${!!FF[t]}"><b>Đội ${t}</b><small>${FF[t]?'VẮNG':esc(nm(t))||'&nbsp;'}</small></button>`).join('');
+  $('saveDay').disabled=!tot;renderHist();
   $('pn').textContent=pn;
   $('courtsTxt').textContent=COURTS.length===1?'Sân '+COURTS[0]:'Sân '+COURTS.slice(0,-1).join(', ')+' & sân '+COURTS.at(-1);
   if(document.activeElement!==$('courtsIn'))$('courtsIn').value=COURTS.join(', ');
@@ -498,6 +531,10 @@ function ask(msg,fn){$('dmsg').textContent=msg;onYes=fn;$('dlg').hidden=false}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.team');
   if(b&&!b.disabled){const k=b.dataset.k,t=+b.dataset.t;guard(()=>setRes(k,res[k]===t?null:t));return}
+  const ff=e.target.closest('[data-ff]');
+  if(ff){const t=+ff.dataset.ff;guard(()=>ask(FF[t]?`Bỏ đánh dấu vắng cho Đội ${t}? Các trận chưa chấm của đội sẽ mở lại.`:`Đánh dấu Đội ${t} vắng / bỏ cuộc? Đội ${t} sẽ thua tất cả trận chưa đánh, kết quả đã chấm giữ nguyên.`,()=>setFF(t,!FF[t])));return}
+  const hd=e.target.closest('[data-hdel]');
+  if(hd){const d=hd.dataset.hdel;guard(()=>ask(`Xoá buổi ${fmtD(d)} khỏi thành tích CLB?`,()=>{setPath('history/'+d,null);render(true);saveLocal();put('history/'+d,null)}));return}
   const tab=e.target.closest('[data-tab]');
   if(tab){document.querySelectorAll('[data-tab]').forEach(x=>{const on=x===tab;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on});scrollTo(0,0);return}
   const mg=e.target.closest('[data-mg]');
@@ -539,6 +576,75 @@ $('lockbtn').onclick=()=>{if(unlocked){unlocked=false;try{localStorage.removeIte
 $('no').onclick=()=>{$('dlg').hidden=true;onYes=null};
 $('yes').onclick=()=>{$('dlg').hidden=true;const f=onYes;onYes=null;if(f)f()};
 
+// ---- Thành tích ----
+const fmtD=d=>{const p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d};
+const teamsOf=s=>s&&s.t?Object.values(s.t).filter(Boolean):[];
+function todayKey(){const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function koAll(){return knockout().flatMap(s=>s.ms)}
+function places(){const P={},KO=koAll(),f=k=>KO.find(m=>m.k===k);const f1=f('f1'),f2=f('f2');
+  if(f1&&f1.a&&f1.b){const w=ewin('f1',f1.a,f1.b);if(w){P[w]=1;P[w===f1.a?f1.b:f1.a]=2}}
+  if(f2&&f2.a&&f2.b){const w=ewin('f2',f2.a,f2.b);if(w){P[w]=3;P[w===f2.a?f2.b:f2.a]=4}}return P}
+function wl(){const w={},l={};S.T.forEach(t=>{w[t]=0;l[t]=0});
+  allM().concat(koAll().filter(m=>m.a&&m.b).map(m=>({a:m.a,b:m.b,k:m.k}))).forEach(m=>{const x=m.k?ewin(m.k,m.a,m.b):winOf(m);if(x){w[x]++;l[x===m.a?m.b:m.a]++}});return{w,l}}
+function buildDay(){const P=places(),{w,l}=wl();return{n:N,g:NG,t:S.T.map(t=>{const p=pair(t);return{a:p.nam,b:p.nu,w:w[t],l:l[t],p:P[t]||0,f:FF[t]?1:0}})}}
+function renderHist(){const H=tree.history||{},ds=Object.keys(H).sort().reverse(),M=new Map();
+  ds.slice().reverse().forEach(d=>teamsOf(H[d]).forEach(x=>[x.a,x.b].forEach(nm0=>{const n0=String(nm0||'').trim();if(!n0)return;const k=n0.toLowerCase();const o=M.get(k)||{n:n0,s:0,w:0,l:0,v:0,q:0};o.n=n0;o.s++;o.w+=+x.w||0;o.l+=+x.l||0;if(x.p==1)o.v++;if(x.p==2)o.q++;M.set(k,o)})));
+  const L=[...M.values()].sort((a,b)=>b.w-a.w||b.v-a.v||(b.w/(b.w+b.l||1))-(a.w/(a.w+a.l||1))||a.n.localeCompare(b.n));
+  let rk=0;$('pstat').innerHTML=L.length?`<table><thead><tr><th>Hạng</th><th>Người chơi</th><th class="r">Thắng–Thua</th><th class="r">Vô địch</th></tr></thead><tbody>${L.map((o,i)=>{if(!i||o.w!==L[i-1].w||o.v!==L[i-1].v)rk=i+1;return `<tr class="${rk<=3?'top4':''}"><td class="rk num">${rk}</td><td class="tn"><b>${esc(o.n)}</b><small>${o.s} buổi · thắng ${Math.round(o.w/(o.w+o.l||1)*100)}%${o.q?` · ${o.q} á quân`:''}</small></td><td class="r">${o.w}–${o.l}</td><td class="r pts">${o.v||'–'}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Chưa có buổi nào được lưu. Xong buổi đấu, vào tab Bảng điểm bấm "Lưu buổi này".</p>';
+  $('hlist').innerHTML=ds.length?ds.map(d=>{const T=teamsOf(H[d]),c=T.find(x=>x.p==1);return `<div class="hrow"><div><b>${fmtD(d)}</b><small>${T.length} đội${c?` · <span class="vd">Vô địch: ${esc([c.a,c.b].filter(Boolean).join(' – ')||'?')}</span>`:''}</small></div><button data-hdel="${d}">Xoá</button></div>`}).join(''):'<p class="note">Chưa có buổi nào.</p>';
+}
+$('dayIn').value=todayKey();
+$('saveDay').onclick=()=>guard(()=>{const d=$('dayIn').value||todayKey();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+  const fin=Object.keys(places()).length>0,exist=(tree.history||{})[d];
+  ask(`Lưu kết quả buổi ${fmtD(d)} vào thành tích CLB?`+(fin?'':' Buổi này chưa có nhà vô địch, vẫn lưu số trận thắng/thua hiện tại.')+(exist?' Ngày này đã có dữ liệu, sẽ ghi đè.':''),()=>{const v=buildDay();setPath('history/'+d,v);render(true);saveLocal();put('history/'+d,v);document.querySelector('[data-tab=hist]').click()})});
+
+// ---- Xuất ảnh ----
+let xBlob=null,xName='';
+async function exportImg(){
+  try{await Promise.all(['800 italic 60px "Barlow Condensed"','800 40px "Barlow Condensed"','700 30px "Be Vietnam Pro"','400 26px "Be Vietnam Pro"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,P=56,cv=document.createElement('canvas');cv.width=W;cv.height=6000;const x=cv.getContext('2d');
+  const BV='"Be Vietnam Pro",sans-serif',BC='"Barlow Condensed",sans-serif';
+  const fit=(s,mw)=>{s=String(s);if(x.measureText(s).width<=mw)return s;while(s.length&&x.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
+  const txt=(s,X,Y,font,col,al,mw)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'left';x.fillText(mw?fit(s,mw):s,X,Y)};
+  const rr=(X,Y,w,h,r,fill)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=fill;x.fill()};
+  let y=0;const body=[];
+  // header later (bg first)
+  const g=x.createLinearGradient(0,0,0,6000);g.addColorStop(0,'#13215a');g.addColorStop(.25,'#0b1433');g.addColorStop(1,'#070d1f');x.fillStyle=g;x.fillRect(0,0,W,6000);
+  x.fillStyle='#d7ff3a';x.beginPath();x.arc(W-90,90,120,0,7);x.fill();x.fillStyle='#b8dd20';[[-40,-30],[10,-60],[40,10],[-10,30],[60,-30]].forEach(([a,b])=>{x.beginPath();x.arc(W-90+a,90+b,12,0,7);x.fill()});
+  y=P+30;txt('CLB 21 · MINIGAME TỐI THỨ 4',P,y,'700 26px '+BV,'#ff6b7d');
+  y+=86;txt('Kết quả Pickleball',P,y,'italic 800 84px '+BC,'#eef3ff');
+  y+=50;txt(fmtD($('dayIn').value||todayKey())+' · '+(COURTS.length===1?'Sân '+COURTS[0]:'Sân '+COURTS.join(' & '))+' · '+N+' đội'+(NG>1?' · '+NG+' bảng':''),P,y,'400 28px '+BV,'#9aa8c7');
+  y+=40;
+  const Pl=places(),byP=p=>+Object.keys(Pl).find(t=>Pl[t]===p)||0;
+  const c1=byP(1);
+  if(c1){y+=10;rr(P,y,W-2*P,200,28,'#d7ff3a');txt('VÔ ĐỊCH',W/2,y+52,'800 28px '+BV,'#0b1a33','center');txt('Đội '+c1,W/2,y+120,'italic 800 76px '+BC,'#0b1a33','center');txt(nm(c1)||' ',W/2,y+170,'700 34px '+BV,'#0b1a33','center',W-2*P-40);y+=220;
+    [[2,'Á quân'],[3,'Hạng 3'],[4,'Hạng 4']].forEach(([p,lb])=>{const t=byP(p);if(!t)return;rr(P,y,W-2*P,72,18,'#ffffff12');txt(lb,P+28,y+47,'700 28px '+BV,p===2?'#ffd0d6':'#9aa8c7');txt('Đội '+t,P+220,y+49,'800 38px '+BC,'#eef3ff');txt(nm(t),P+360,y+47,'400 28px '+BV,'#eef3ff','left',W-2*P-390);y+=84});
+    y+=16}
+  const ff=Object.keys(FF);
+  S.G.forEach(G=>{const s=stand(G.T),cut=NG===2?2:NG>2?1:(N>=4?4:2);
+    y+=40;txt(G.name?'Bảng '+G.name:'Bảng xếp hạng vòng bảng',P,y,'italic 800 50px '+BC,'#d7ff3a');y+=24;
+    s.order.forEach((t,i)=>{const top=s.rk[t]<=cut;rr(P,y,W-2*P,76,16,top?'#1a4fb0':(i%2?'#ffffff0d':'#ffffff17'));
+      txt(String(s.rk[t]),P+44,y+52,'800 40px '+BC,top?'#d7ff3a':'#9aa8c7','center');txt('Đội '+t,P+92,y+52,'800 38px '+BC,'#eef3ff');
+      txt((FF[t]?'(vắng) ':'')+nm(t),P+232,y+48,'400 27px '+BV,FF[t]?'#ff6b7d':'#eef3ff','left',W-2*P-232-170);
+      txt(s.w[t]+'–'+s.l[t],W-P-28,y+52,'800 40px '+BC,'#eef3ff','right');y+=86});
+  });
+  const KO=koAll().filter(m=>m.a&&m.b&&ewin(m.k,m.a,m.b));
+  if(KO.length){y+=40;txt('Vòng loại trực tiếp',P,y,'italic 800 50px '+BC,'#ff6b7d');y+=24;
+    KO.forEach(m=>{const w=ewin(m.k,m.a,m.b),l=w===m.a?m.b:m.a;rr(P,y,W-2*P,112,16,'#ffffff12');
+      txt(m.lab.replace(/ · Sân .*/,''),P+28,y+40,'700 25px '+BV,'#ffd0d6');
+      txt('Đội '+w+' thắng Đội '+l,P+28,y+88,'800 40px '+BC,'#eef3ff');
+      txt(nm(w),W-P-28,y+86,'400 26px '+BV,'#d7ff3a','right',W-2*P-420);y+=124});}
+  y+=40;txt('thaoptp.github.io/clb21-pickleball',W/2,y,'400 24px '+BV,'#5f6d8f','center');y+=P;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);
+  xName='ket-qua-CLB21-'+($('dayIn').value||todayKey())+'.png';
+  xBlob=await new Promise(r=>out.toBlob(r,'image/png'));$('ximg').src=URL.createObjectURL(xBlob);$('xprev').hidden=false;
+}
+$('xport').onclick=()=>{$('xport').disabled=true;exportImg().finally(()=>$('xport').disabled=false)};
+$('xclose').onclick=()=>{$('xprev').hidden=true};
+$('xsave').onclick=()=>{if(!xBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(xBlob);a.download=xName;document.body.appendChild(a);a.click();a.remove()};
+$('xshare').onclick=async()=>{if(!xBlob)return;const f=new File([xBlob],xName,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Kết quả CLB 21'})}catch(e){}}else $('xsave').onclick()};
+
 // ---- Bốc cặp ----
 const bList=id=>[...new Set($(id).value.split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean))];
 let bPairs=null;
@@ -549,12 +655,20 @@ function bRender(){
   $('bwarn').textContent=!A.length&&!B.length?'':k<1?'Cần ít nhất 1 người mỗi bên.':A.length!==B.length?`Lệch ${Math.abs(A.length-B.length)} người: ${k} cặp, còn dư ${Math.abs(A.length-B.length)} người số ${A.length>B.length?1:2}.`:'';
   $('bgo').disabled=k<1;$('bgo').textContent=k?`Bốc ${k} cặp`:'Bốc cặp';
   $('bout').hidden=!bPairs;if(!bPairs)return;
-  $('blist').innerHTML=bPairs.p.map((x,i)=>`<li style="animation-delay:${i*70}ms"><b>Đội ${i+1}</b><span>${esc(x[0])} <i>–</i> ${esc(x[1])}</span></li>`).join('')+
+  $('blist').innerHTML=bPairs.p.map((x,i)=>`<li style="animation-delay:${i*70}ms"><b>Đội ${i+1}</b><span>${esc(x[0])} <i>–</i> ${esc(x[1])}${bPairs.rep&&bPairs.rep[i]?'<em class="rep">trùng buổi trước</em>':''}</span></li>`).join('')+
     bPairs.left.map(x=>`<li class="left"><b>Dư</b><span>${esc(x)}</span></li>`).join('');
   $('buse').disabled=bPairs.p.length<2;
+  const nr=(bPairs.rep||[]).filter(Boolean).length;$('bnote').textContent=!bPairs.chk?'Chưa có buổi nào lưu nên chưa so được với tuần trước.':nr?`Có ${nr} cặp buộc phải trùng buổi trước (không xếp khác được).`:'Không cặp nào trùng với buổi trước.';
 }
-function bDraw(){const A=shuffle(bList('b1')),B=shuffle(bList('b2')),k=Math.min(A.length,B.length);if(!k)return;
-  bPairs={p:A.slice(0,k).map((a,i)=>[a,B[i]]),left:[...A.slice(k),...B.slice(k)]};bRender();bSave();$('bout').scrollIntoView({behavior:'smooth',block:'start'})}
+function prevPairs(){const W=new Map(),lc=s=>String(s||'').trim().toLowerCase(),add=(a,b,w)=>{if(a&&b){const k=lc(a)+'|'+lc(b);W.set(k,Math.max(W.get(k)||0,w))}};
+  const ds=Object.keys(tree.history||{}).sort().reverse().slice(0,3);
+  ds.forEach((d,i)=>teamsOf(tree.history[d]).forEach(x=>add(x.a,x.b,[100,10,1][i])));
+  if(!ds.length)S.T.forEach(t=>{const p=pair(t);add(p.nam,p.nu,100)});
+  return {W,has:W.size>0,key:(a,b)=>lc(a)+'|'+lc(b)}}
+function bDraw(){const A=shuffle(bList('b1')),B0=bList('b2'),k=Math.min(A.length,B0.length);if(!k)return;
+  const P=prevPairs();let B=shuffle(B0),best=1e9;
+  if(P.has)for(let i=0;i<4000&&best>0;i++){const X=shuffle(B0);let s=0;for(let j=0;j<k;j++)s+=P.W.get(P.key(A[j],X[j]))||0;if(s<best){best=s;B=X}}
+  bPairs={p:A.slice(0,k).map((a,i)=>[a,B[i]]),left:[...A.slice(k),...B.slice(k)],rep:A.slice(0,k).map((a,i)=>(P.W.get(P.key(a,B[i]))||0)>=100?1:0),chk:P.has};bRender();bSave();$('bout').scrollIntoView({behavior:'smooth',block:'start'})}
 try{const d=JSON.parse(localStorage.getItem('pb_boc')||'{}');$('b1').value=d.a||'';$('b2').value=d.b||'';bPairs=d.p&&Array.isArray(d.p.p)?d.p:null}catch(e){}
 bRender();
 ['b1','b2'].forEach(id=>$(id).addEventListener('input',()=>{bRender();bSave()}));
