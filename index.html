@@ -80,6 +80,12 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .stage::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d7ff3a66,transparent)}
 .stage.fin{color:var(--coral);margin-top:30px}.stage.fin::after{background:linear-gradient(90deg,#ff6b7d88,transparent)}
 .round{margin:0 0 22px}
+.mrow2{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow2 span{flex:1;min-width:0;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.mside{display:flex;gap:6px}.mside button{min-width:64px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#ffffff0a;color:var(--mute);font-weight:800}
+.mside button[data-ms="1"][aria-pressed=true]{background:var(--ball);color:#0b1a33;border-color:var(--ball)}.mside button[data-ms="2"][aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
+.mdel{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #ff6b7d66;background:none;color:var(--coral);font-weight:700}
+.madd{display:flex;gap:8px;margin-top:12px}.madd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:var(--ink);min-height:48px}.madd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--court);color:#fff;font-weight:700}
+.msum{font-weight:700;color:var(--ball);margin:0 0 4px;font-size:14px}.msum:empty{display:none}
 .team.ff{opacity:.6;border-style:dashed}.ffl{position:absolute;top:6px;left:8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--coral);color:#fff;border-radius:6px;padding:1px 6px}
 .ffgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .ffgrid button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:#ffffff0a;text-align:left;padding:8px 12px;color:var(--ink)}
@@ -165,6 +171,7 @@ tr:last-child td{border-bottom:0}
   <div class="card"><h2 id="fh">Vòng loại trực tiếp</h2><p class="note" id="fnote">Mở khi xong vòng bảng.</p><div id="finals"></div></div>
   <div class="card"><h2>Lưu vào thành tích CLB</h2><p class="note">Lưu kết quả buổi này để cộng dồn bảng xếp hạng cá nhân ở tab Thành tích. Lưu lại cùng ngày sẽ ghi đè.</p><div class="sday"><input type="date" id="dayIn" aria-label="Ngày thi đấu"><button id="saveDay">Lưu buổi này</button></div></div>
 </main>
+<datalist id="memdl"></datalist>
 <div class="xprev" id="xprev" hidden><img id="ximg" alt="Ảnh kết quả"><p>Bấm Gửi để chọn Zalo, hoặc nhấn giữ ảnh để lưu.</p><div><button id="xclose">Đóng</button><button id="xsave">Tải ảnh</button><button class="pri" id="xshare">Gửi</button></div></div>
 
 <style>
@@ -268,6 +275,11 @@ tr:last-child td{border-bottom:0}
   <div class="card"><h2>Các buổi đã lưu</h2><div id="hlist"></div></div>
 </main>
 <main id="boc" role="tabpanel" hidden>
+  <div class="card"><h2>Thành viên CLB</h2><p class="note">Chạm <b>Số 1</b> hoặc <b>Số 2</b> để đưa người đó vào danh sách bốc bên dưới. Chạm lại để bỏ chọn.</p>
+    <p class="msum" id="msum"></p><div id="mlist"></div>
+    <div class="madd"><input id="mname" maxlength="30" placeholder="Tên thành viên mới" autocomplete="off" aria-label="Tên thành viên mới"><button id="madd">Thêm</button></div>
+    <button class="bclear" id="medit">Sửa / xoá thành viên</button>
+  </div>
   <div class="card"><h2>Bốc cặp ngẫu nhiên</h2>
     <p class="note">Mỗi dòng một tên. Mỗi người số 1 sẽ được ghép ngẫu nhiên với một người số 2.</p>
     <div class="bin">
@@ -504,7 +516,7 @@ function render(skipNames){
   $('champ').innerHTML=f1.a&&f1.b&&(c===f1.a||c===f1.b)?`<div class="champ"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#0b1a33"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" stroke="#0b1a33" stroke-width="3" fill="none"/><path d="M21 26h6v8h-6z" fill="#0b1a33"/><rect x="14" y="34" width="20" height="6" rx="2" fill="#0b1a33"/><circle cx="24" cy="13" r="4" fill="#d7ff3a"/></svg><small>VÔ ĐỊCH TỐI NAY</small><h2>Đội ${c}</h2><div>${esc(nm(c))}</div></div>`:'';
 
   $('ffbox').innerHTML=S.T.map(t=>`<button data-ff="${t}" aria-pressed="${!!FF[t]}"><b>Đội ${t}</b><small>${FF[t]?'VẮNG':esc(nm(t))||'&nbsp;'}</small></button>`).join('');
-  $('saveDay').disabled=!tot;renderHist();
+  $('saveDay').disabled=!tot;renderHist();renderMem();
   $('pn').textContent=pn;
   $('courtsTxt').textContent=COURTS.length===1?'Sân '+COURTS[0]:'Sân '+COURTS.slice(0,-1).join(', ')+' & sân '+COURTS.at(-1);
   if(document.activeElement!==$('courtsIn'))$('courtsIn').value=COURTS.join(', ');
@@ -519,7 +531,7 @@ function render(skipNames){
   const RULE={1:'Mọi đội gặp nhau, hạng 1 gặp hạng 2 ở chung kết, hạng 3 gặp hạng 4 tranh giải ba.',2:'Bán kết: Nhất A gặp Nhì B, Nhất B gặp Nhì A, rồi chung kết và tranh hạng 3.',3:'3 đội nhất bảng và 1 đội nhì tốt nhất vào bán kết (xếp hạt giống theo tỉ lệ thắng), rồi chung kết và tranh hạng 3.',4:'4 đội nhất bảng vào bán kết: Nhất A gặp Nhất D, Nhất B gặp Nhất C, rồi chung kết và tranh hạng 3.',5:'5 đội nhất bảng và 3 đội nhì tốt nhất vào tứ kết (xếp hạt giống theo tỉ lệ thắng), rồi bán kết, chung kết và tranh hạng 3.'};
   $('mnote').textContent=(png>1?(cur&&GA?'Đã chia bảng · ':'')+pgs.map(g=>'Bảng '+g.name+': Đội '+g.T.join(', ')).join('. ')+'. ':'')+RULE[png]+` Tối thiểu ${minN(png)} đội.`;
   if(!skipNames&&!$('names').contains(document.activeElement)){
-    $('names').innerHTML=S.T.map(t=>{const p=pair(t),g=grpOf(t);return `<fieldset class="nm"><legend>Đội ${t}${g?`<span class="gtag">Bảng ${g}</span>`:''}</legend><div class="two"><label>Nam<input id="n${t}a" data-t="${t}" data-f="nam" placeholder="Tên nam" maxlength="30" autocomplete="off" value="${esc(p.nam)}"></label><label>Nữ<input id="n${t}b" data-t="${t}" data-f="nu" placeholder="Tên nữ" maxlength="30" autocomplete="off" value="${esc(p.nu)}"></label></div></fieldset>`}).join('');
+    $('names').innerHTML=S.T.map(t=>{const p=pair(t),g=grpOf(t);return `<fieldset class="nm"><legend>Đội ${t}${g?`<span class="gtag">Bảng ${g}</span>`:''}</legend><div class="two"><label>Nam<input id="n${t}a" data-t="${t}" data-f="nam" placeholder="Tên nam" maxlength="30" autocomplete="off" list="memdl" value="${esc(p.nam)}"></label><label>Nữ<input id="n${t}b" data-t="${t}" data-f="nu" placeholder="Tên nữ" maxlength="30" autocomplete="off" list="memdl" value="${esc(p.nu)}"></label></div></fieldset>`}).join('');
   }
 }
 
@@ -531,6 +543,11 @@ function ask(msg,fn){$('dmsg').textContent=msg;onYes=fn;$('dlg').hidden=false}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.team');
   if(b&&!b.disabled){const k=b.dataset.k,t=+b.dataset.t;guard(()=>setRes(k,res[k]===t?null:t));return}
+  const ms=e.target.closest('[data-ms]');
+  if(ms){const n=ms.dataset.mn,s=+ms.dataset.ms;mSet(n,inList('b'+s,n)?0:s);return}
+  const md=e.target.closest('[data-mdel]');
+  if(md){const id=md.dataset.mdel,m=(tree.members||{})[id];guard(()=>ask(`Xoá ${m&&m.n||'thành viên này'} khỏi danh sách thành viên? Thành tích đã lưu vẫn giữ nguyên.`,()=>{setPath('members/'+id,null);render(true);saveLocal();put('members/'+id,null)}));return}
+  if(e.target.closest('#mimp')){guard(()=>{const o={};histNames().forEach((n,i)=>o[mid(i)]={n});if(!Object.keys(o).length)return;Object.entries(o).forEach(([k,v])=>setPath('members/'+k,v));render(true);saveLocal();Object.entries(o).forEach(([k,v])=>put('members/'+k,v))});return}
   const ff=e.target.closest('[data-ff]');
   if(ff){const t=+ff.dataset.ff;guard(()=>ask(FF[t]?`Bỏ đánh dấu vắng cho Đội ${t}? Các trận chưa chấm của đội sẽ mở lại.`:`Đánh dấu Đội ${t} vắng / bỏ cuộc? Đội ${t} sẽ thua tất cả trận chưa đánh, kết quả đã chấm giữ nguyên.`,()=>setFF(t,!FF[t])));return}
   const hd=e.target.closest('[data-hdel]');
@@ -645,11 +662,31 @@ $('xsave').onclick=()=>{if(!xBlob)return;const a=document.createElement('a');a.h
 $('xshare').onclick=async()=>{if(!xBlob)return;const f=new File([xBlob],xName,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Kết quả CLB 21'})}catch(e){}}else $('xsave').onclick()};
 
+// ---- Thành viên ----
+let mEdit=false;
+const lcN=s=>String(s||'').trim().toLowerCase();
+const mid=i=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(i||0);
+const MEM=()=>Object.entries(tree.members||{}).map(([id,v])=>({id,n:String(v&&v.n||'').trim()})).filter(x=>x.n).sort((a,b)=>a.n.localeCompare(b.n,'vi'));
+function histNames(){const have=new Set(MEM().map(m=>lcN(m.n))),out=new Map();Object.values(tree.history||{}).forEach(s=>teamsOf(s).forEach(x=>[x.a,x.b].forEach(n=>{const t=String(n||'').trim();if(t&&!have.has(lcN(t)))out.set(lcN(t),t)})));return [...out.values()]}
+const inList=(id,n)=>$(id).value.split('\n').some(x=>lcN(x)===lcN(n));
+function mSet(n,side){['b1','b2'].forEach(id=>{$(id).value=$(id).value.split('\n').filter(x=>x.trim()&&lcN(x)!==lcN(n)).join('\n')});if(side){const id='b'+side;$(id).value=($(id).value?$(id).value+'\n':'')+n}bRender();bSave()}
+function renderMem(){if(!$('mlist'))return;const L=MEM(),hn=histNames();let c1=0,c2=0;
+  $('memdl').innerHTML=L.map(m=>`<option value="${esc(m.n)}"></option>`).join('');
+  $('mlist').innerHTML=(L.length?L.map(m=>{const s=inList('b1',m.n)?1:inList('b2',m.n)?2:0;if(s===1)c1++;if(s===2)c2++;return `<div class="mrow2"><span>${esc(m.n)}</span>${mEdit?`<button class="mdel" data-mdel="${esc(m.id)}">Xoá</button>`:`<div class="mside"><button data-ms="1" data-mn="${esc(m.n)}" aria-pressed="${s===1}">Số 1</button><button data-ms="2" data-mn="${esc(m.n)}" aria-pressed="${s===2}">Số 2</button></div>`}</div>`}).join(''):'<p class="note">Chưa có thành viên nào. Gõ tên vào ô bên dưới rồi bấm Thêm.</p>')+(hn.length?`<button class="bclear" id="mimp">Thêm ${hn.length} tên có trong tab Thành tích</button>`:'');
+  $('msum').textContent=L.length?`Đã chọn ${c1} người số 1 · ${c2} người số 2`:'';
+  $('medit').hidden=!L.length;$('medit').textContent=mEdit?'Xong':'Sửa / xoá thành viên';}
+function mAdd(){const n=$('mname').value.trim().slice(0,30);if(!n)return;
+  if(MEM().some(m=>lcN(m.n)===lcN(n))){ask(`"${n}" đã có trong danh sách thành viên.`,null);return}
+  guard(()=>{const id=mid(),v={n};setPath('members/'+id,v);$('mname').value='';render(true);saveLocal();put('members/'+id,v)})}
+$('madd').onclick=mAdd;$('mname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mAdd()}});
+$('medit').onclick=()=>{mEdit=!mEdit;renderMem()};
+
 // ---- Bốc cặp ----
 const bList=id=>[...new Set($(id).value.split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean))];
 let bPairs=null;
 function bSave(){try{localStorage.setItem('pb_boc',JSON.stringify({a:$('b1').value,b:$('b2').value,p:bPairs}))}catch(e){}}
 function bRender(){
+  renderMem();
   const A=bList('b1'),B=bList('b2');$('c1').textContent=A.length;$('c2').textContent=B.length;
   const k=Math.min(A.length,B.length);
   $('bwarn').textContent=!A.length&&!B.length?'':k<1?'Cần ít nhất 1 người mỗi bên.':A.length!==B.length?`Lệch ${Math.abs(A.length-B.length)} người: ${k} cặp, còn dư ${Math.abs(A.length-B.length)} người số ${A.length>B.length?1:2}.`:'';
