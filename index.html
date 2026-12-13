@@ -91,7 +91,7 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .mrow2{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow2 span{flex:1;min-width:0;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .mside{display:flex;gap:6px}.mside button{min-width:64px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#ffffff0a;color:var(--mute);font-weight:800}
 .mside button[data-ms="1"][aria-pressed=true]{background:var(--ball);color:#0b1a33;border-color:var(--ball)}.mside button[data-ms="2"][aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
-.mdel{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #ff6b7d66;background:none;color:var(--coral);font-weight:700}
+.mdel{min-height:42px;min-width:40px;padding:0;font-size:16px;margin-left:2px;border-radius:10px;border:1px solid #ff6b7d66;background:none;color:var(--coral);font-weight:700}
 .madd{display:flex;gap:8px;margin-top:12px}.madd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:var(--ink);min-height:48px}.madd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--court);color:#fff;font-weight:700}
 .msum{font-weight:700;color:var(--ball);margin:0 0 4px;font-size:14px}.msum:empty{display:none}
 .team.ff{opacity:.6;border-style:dashed}.ffl{position:absolute;top:6px;left:8px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--coral);color:#fff;border-radius:6px;padding:1px 6px}
@@ -284,7 +284,7 @@ tr:last-child td{border-bottom:0}
   <div class="card"><h2>Các buổi đã lưu</h2><div id="hlist"></div></div>
 </main>
 <main id="boc" role="tabpanel" hidden>
-  <div class="card"><h2>Thành viên CLB</h2><p class="note">Chạm <b>Số 1</b> hoặc <b>Số 2</b> để đưa người đó vào danh sách bốc bên dưới. Chạm lại để bỏ chọn.</p>
+  <div class="card"><h2>Thành viên CLB</h2><p class="note">Chạm <b>Số 1</b> hoặc <b>Số 2</b> để đưa người đó vào danh sách bốc bên dưới. Chạm lại để bỏ chọn. Bấm ✕ để xoá thành viên.</p>
     <p class="msum" id="msum"></p><div id="mlist"></div>
     <div class="madd"><input id="mname" maxlength="30" placeholder="Tên thành viên mới" autocomplete="off" aria-label="Tên thành viên mới"><button id="madd">Thêm</button></div>
     <button class="bclear" id="medit">Sửa / xoá thành viên</button>
@@ -682,9 +682,9 @@ const inList=(id,n)=>$(id).value.split('\n').some(x=>lcN(x)===lcN(n));
 function mSet(n,side){['b1','b2'].forEach(id=>{$(id).value=$(id).value.split('\n').filter(x=>x.trim()&&lcN(x)!==lcN(n)).join('\n')});if(side){const id='b'+side;$(id).value=($(id).value?$(id).value+'\n':'')+n}bRender();bSave()}
 function renderMem(){if(!$('mlist'))return;const L=MEM(),hn=histNames();let c1=0,c2=0;
   $('memdl').innerHTML=L.map(m=>`<option value="${esc(m.n)}"></option>`).join('');
-  $('mlist').innerHTML=(L.length?L.map(m=>{const s=inList('b1',m.n)?1:inList('b2',m.n)?2:0;if(s===1)c1++;if(s===2)c2++;return `<div class="mrow2"><span>${esc(m.n)}</span>${mEdit?`<button class="mdel" data-mdel="${esc(m.id)}">Xoá</button>`:`<div class="mside"><button data-ms="1" data-mn="${esc(m.n)}" aria-pressed="${s===1}">Số 1</button><button data-ms="2" data-mn="${esc(m.n)}" aria-pressed="${s===2}">Số 2</button></div>`}</div>`}).join(''):'<p class="note">Chưa có thành viên nào. Gõ tên vào ô bên dưới rồi bấm Thêm.</p>')+(hn.length?`<button class="bclear" id="mimp">Thêm ${hn.length} tên có trong tab Thành tích</button>`:'');
+  $('mlist').innerHTML=(L.length?L.map(m=>{const s=inList('b1',m.n)?1:inList('b2',m.n)?2:0;if(s===1)c1++;if(s===2)c2++;return `<div class="mrow2"><span>${esc(m.n)}</span>${`<div class="mside"><button data-ms="1" data-mn="${esc(m.n)}" aria-pressed="${s===1}">Số 1</button><button data-ms="2" data-mn="${esc(m.n)}" aria-pressed="${s===2}">Số 2</button><button class="mdel" data-mdel="${esc(m.id)}" aria-label="Xoá ${esc(m.n)}" title="Xoá thành viên">✕</button></div>`}</div>`}).join(''):'<p class="note">Chưa có thành viên nào. Gõ tên vào ô bên dưới rồi bấm Thêm.</p>')+(hn.length?`<button class="bclear" id="mimp">Thêm ${hn.length} tên có trong tab Thành tích</button>`:'');
   $('msum').textContent=L.length?`Đã chọn ${c1} người số 1 · ${c2} người số 2`:'';
-  $('medit').hidden=!L.length;$('medit').textContent=mEdit?'Xong':'Sửa / xoá thành viên';}
+  $('medit').hidden=true;$('medit').textContent=mEdit?'Xong':'Sửa / xoá thành viên';}
 function mAdd(){const n=$('mname').value.trim().slice(0,30);if(!n)return;
   if(MEM().some(m=>lcN(m.n)===lcN(n))){ask(`"${n}" đã có trong danh sách thành viên.`,null);return}
   guard(()=>{const id=mid(),v={n};setPath('members/'+id,v);$('mname').value='';render(true);saveLocal();put('members/'+id,v)})}
