@@ -80,6 +80,14 @@ main{max-width:640px;margin:auto;padding:18px 14px}
 .stage::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d7ff3a66,transparent)}
 .stage.fin{color:var(--coral);margin-top:30px}.stage.fin::after{background:linear-gradient(90deg,#ff6b7d88,transparent)}
 .round{margin:0 0 22px}
+.spin{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#1a4fb0cc,#050a18f2 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}.spin[hidden]{display:none}
+.sball{position:relative;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2ff9a,#d7ff3a 45%,#9cc21a);box-shadow:0 0 60px #d7ff3a88,inset -10px -14px 24px #0003;animation:sb 1s cubic-bezier(.5,0,.5,1) infinite,sr .6s linear infinite}
+.sball i{position:absolute;width:16px;height:16px;border-radius:50%;background:#8db214;box-shadow:inset 2px 2px 3px #0004}
+.sball i:nth-child(1){left:28px;top:24px}.sball i:nth-child(2){left:70px;top:20px}.sball i:nth-child(3){left:50px;top:52px}.sball i:nth-child(4){left:20px;top:66px}.sball i:nth-child(5){left:82px;top:62px}.sball i:nth-child(6){left:52px;top:88px}
+@keyframes sr{to{rotate:360deg}}@keyframes sb{0%,100%{translate:0 0}50%{translate:0 -26px}}
+.spin h3{margin:0;font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-size:34px;color:#fff;letter-spacing:.02em}
+.sreel{min-height:130px;display:flex;flex-direction:column;gap:6px;justify-content:center}.sreel div{font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(--ball);padding:4px 16px;border-radius:10px;background:#ffffff10}.sreel i{font-style:normal;color:var(--coral)}
+@media (prefers-reduced-motion:reduce){.sball{animation:none}}
 .mrow2{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow2 span{flex:1;min-width:0;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .mside{display:flex;gap:6px}.mside button{min-width:64px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#ffffff0a;color:var(--mute);font-weight:800}
 .mside button[data-ms="1"][aria-pressed=true]{background:var(--ball);color:#0b1a33;border-color:var(--ball)}.mside button[data-ms="2"][aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
@@ -172,6 +180,7 @@ tr:last-child td{border-bottom:0}
   <div class="card"><h2>Lưu vào thành tích CLB</h2><p class="note">Lưu kết quả buổi này để cộng dồn bảng xếp hạng cá nhân ở tab Thành tích. Lưu lại cùng ngày sẽ ghi đè.</p><div class="sday"><input type="date" id="dayIn" aria-label="Ngày thi đấu"><button id="saveDay">Lưu buổi này</button></div></div>
 </main>
 <datalist id="memdl"></datalist>
+<div class="spin" id="spin" hidden aria-live="polite"><div class="sball"><i></i><i></i><i></i><i></i><i></i><i></i></div><h3 id="stitle">Đang bốc thăm…</h3><div class="sreel" id="sreel"></div></div>
 <div class="xprev" id="xprev" hidden><img id="ximg" alt="Ảnh kết quả"><p>Bấm Gửi để chọn Zalo, hoặc nhấn giữ ảnh để lưu.</p><div><button id="xclose">Đóng</button><button id="xsave">Tải ảnh</button><button class="pri" id="xshare">Gửi</button></div></div>
 
 <style>
@@ -584,7 +593,8 @@ $('saveGrp').onclick=()=>guard(()=>{
 });
 $('draw').onclick=()=>guard(()=>{
   const go=()=>{const s=shuffle([...Array(pn)].map((_,i)=>i+1)),gs=LET.slice(0,png).map(()=>[]);s.forEach((t,i)=>gs[i%png].push(t));setCfg(pn,png,gs,parseCourts($('courtsIn').value)||COURTS);pga=null};
-  if(Object.keys(res).length)ask(`Bốc thăm chia ${png} bảng sẽ tạo lịch mới cho ${pn} đội và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.`,go);else go();
+  const sgo=()=>spin(`Đang chia ${png} bảng…`,()=>{const s=shuffle([...Array(pn)].map((_,i)=>i+1));return LET.slice(0,png).map((L,g)=>`<div>Bảng ${L} <i>·</i> ${s.filter((_,i)=>i%png===g).map(t=>'Đội '+t).join(', ')}</div>`).join('')}).then(()=>{go()});
+  if(Object.keys(res).length)ask(`Bốc thăm chia ${png} bảng sẽ tạo lịch mới cho ${pn} đội và xoá toàn bộ kết quả đã ghi. Tên đội vẫn giữ.`,sgo);else sgo();
 });
 $('reset').onclick=()=>guard(()=>ask('Xoá hết kết quả các trận, bán kết và chung kết? Tên đội vẫn giữ.',clearAll));
 $('pinok').onclick=tryPin;$('pinin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
@@ -681,6 +691,13 @@ function mAdd(){const n=$('mname').value.trim().slice(0,30);if(!n)return;
 $('madd').onclick=mAdd;$('mname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mAdd()}});
 $('medit').onclick=()=>{mEdit=!mEdit;renderMem()};
 
+// ---- Hiệu ứng bốc thăm ----
+let spinning=false;
+function spin(title,frame){return new Promise(done=>{if(spinning)return;spinning=true;
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;$('stitle').textContent=title;$('spin').hidden=false;
+  let d=55,t=0;const tick=()=>{$('sreel').innerHTML=frame();t+=d;d*=fast?2:1.09;if(t<(fast?300:2000))setTimeout(tick,d);else setTimeout(()=>{$('spin').hidden=true;spinning=false;done()},fast?100:350)};tick()})}
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+
 // ---- Bốc cặp ----
 const bList=id=>[...new Set($(id).value.split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean))];
 let bPairs=null;
@@ -709,7 +726,9 @@ function bDraw(){const A=shuffle(bList('b1')),B0=bList('b2'),k=Math.min(A.length
 try{const d=JSON.parse(localStorage.getItem('pb_boc')||'{}');$('b1').value=d.a||'';$('b2').value=d.b||'';bPairs=d.p&&Array.isArray(d.p.p)?d.p:null}catch(e){}
 bRender();
 ['b1','b2'].forEach(id=>$(id).addEventListener('input',()=>{bRender();bSave()}));
-$('bgo').onclick=bDraw;$('bagain').onclick=bDraw;
+const bGo=()=>{const A=bList('b1'),B=bList('b2');if(!A.length||!B.length||spinning)return;
+  spin('Đang ghép cặp…',()=>[0,1,2].map(()=>`<div>${esc(pickR(A))} <i>–</i> ${esc(pickR(B))}</div>`).join('')).then(bDraw)};
+$('bgo').onclick=bGo;$('bagain').onclick=bGo;
 $('bclr').onclick=()=>ask('Xoá cả hai danh sách và kết quả bốc cặp?',()=>{$('b1').value='';$('b2').value='';bPairs=null;bRender();bSave()});
 $('buse').onclick=()=>guard(()=>{
   if(!bPairs)return;const P=bPairs.p.slice(0,20),n=P.length;
